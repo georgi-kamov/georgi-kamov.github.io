@@ -1,23 +1,48 @@
 # Georgi Kamov · 2026
 
-A one-page year recap with four scenes:
-1. **Hero**: his outlined name over a photo, with an ink blob that follows the cursor. As you scroll, the name slides apart, the photo closes away, the scene blurs out and "2026" comes into focus on a blank page.
-2. **Foreword**: an editorial author section with an arched portrait and a short letter whose words light up as you read.
-3. **Works '26**: a ring of project cards that opens into a 3D wheel as you scroll. Click the front card to open it.
-4. **Project folders**: each project opens as a frosted glass folder. The clip comes off, the cover swings open and three photos fan out beside the story.
-It ends with "the year in numbers" (the numbers count up) and a red contact section.
+A year-in-review site, live at **https://georgi-kamov.github.io**.
 
-## Edit mode (easiest)
-Press **Alt+E** anywhere on the page to open the editor. You can change the text, add, remove and reorder projects, pick each project's colour, and upload the hero photo, the foreword photo and project photos.
-- On the claude.ai preview, **Save & view** stores the changes with the page, so everyone who opens the link sees them. Only people with edit access can save.
-- On a normally hosted copy, Save keeps the changes in that browser. Use **Export content.js** and replace the file next to `index.html` to publish them.
+## Filling it in
 
-## How to fill it in by hand
-1. Open `content.js` in any text editor. That's the only file to edit.
-2. Write text between the quotes. Empty fields show as soft grey italic hints.
-3. Put photos in an `images/` folder next to `index.html` and list them, e.g. `images: ["images/workshop.jpg"]`. The first image is the project's cover. Without photos, each project gets its own colour art.
-4. The hero photo is `portrait`; the foreword photo is `foreword.image`. They can be different pictures.
-5. Add or remove projects by copying or deleting a `{ ... }` block.
-6. Open `index.html` in a browser to preview it. It needs internet for the fonts and the animation libraries.
+All text and photo paths live in **`public/content.js`**. Edit it right here on GitHub
+(open the file, click the pencil, write between the quotes, commit). The site rebuilds
+and goes live about a minute later. Empty fields (`""`) show as soft grey placeholder hints.
 
-Built with GSAP + ScrollTrigger, Lenis smooth scroll and CSS 3D. No build step. It respects reduced-motion settings.
+- **Photos:** upload them to `public/images/` and write their names in content.js,
+  e.g. `portrait: "images/georgi.jpg"`. The hero photo is `portrait`, the foreword arch is
+  `foreword.image`, and each project has `images: [...]` (the first is its cover).
+  Photos around 1800px on the long side look sharp without being heavy.
+- **Projects:** copy or delete a `{ ... }` block. `color` sets the cover art and the
+  colour of the smoke behind the wheel, e.g. `color: "#e3261c"`.
+- **Months:** write a project's `month` as a month name ("March", "Mar 2026"),
+  and it lights up on the timeline above the wheel.
+
+**Edit mode:** open the site and press **Alt+E** to edit everything on the page
+(add `?edit` to the address to see the hint). Changes stay in that browser until you
+press **Export content.js** and upload that file to `public/content.js`.
+
+## The scenes
+
+1. **Preloader:** an ink-black counter that hands over to the hero.
+2. **Hero:** the outlined name over the photo, with an ink blob that follows the cursor.
+   On scroll the name slides apart, the photo closes, the scene blurs out and 2026 comes into focus over a month ruler.
+3. **Foreword:** an arched photo, a turning badge and a letter whose words light up as you read.
+4. **Works:** a ring of covers that opens into a 3D wheel over live WebGL ink smoke tinted by the front project's colour.
+   Each project opens as a frosted glass folder.
+5. **Numbers:** counters that run up when they come into view.
+6. **Contact:** the closing line fills with colour on scroll over a WebGL red marble, then the footer with Sofia's local time.
+
+## Code
+
+Vite + TypeScript, Three.js (one full-screen shader in `src/gl/`), GSAP ScrollTrigger and Lenis smooth scrolling.
+Fonts (Instrument Serif, Inter Tight) are self-hosted. It respects reduced-motion settings, and without WebGL
+it falls back to flat colours.
+
+```
+npm install
+npm run dev       # local preview at http://localhost:5173
+npm run build     # production build in dist/
+```
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages.
+In the repository settings, Pages → Source must be set to **GitHub Actions**.
