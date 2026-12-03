@@ -198,7 +198,6 @@ function renderHero(p){
   big.style.filter = bg >= 1 ? 'none' : `blur(${((1 - bg) * 28).toFixed(1)}px)`;
   big.style.transform = `translate(-50%,-50%) scale(${lerp(1.08, 1, bg).toFixed(4)})`;
   $('#hfoot').style.opacity = clamp(1 - p * 5, 0, 1).toFixed(3);
-  $('#hchrome').style.opacity = clamp(1 - p * 4, 0, 1).toFixed(3);
   const ep = so(clamp((p - .72) / .26, 0, 1));
   const he2 = $('#hend'); he2.style.opacity = ep.toFixed(3); he2.style.setProperty('--rp', ep.toFixed(4));
   hooks.onHero && hooks.onHero(p);

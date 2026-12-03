@@ -31,33 +31,34 @@ float fbm(vec2 p) {
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   vec2 m  = (uMouse - 0.5 * uRes) / uRes.y;
-  float t = uTime * (0.045 + uVel * 0.12);
+  float t = uTime * (0.022 + uVel * 0.04);
 
   // pull the field toward the pointer so the ink swirls around it
   float md = length(uv - m);
-  vec2 sw = (uv - m) * exp(-md * 3.2) * 0.55;
+  vec2 sw = (uv - m) * exp(-md * 3.2) * 0.22;
   vec2 p = uv * 1.35 - sw;
 
   vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));
-  vec2 r = vec2(fbm(p + 3.2 * q + vec2(1.7, 9.2) + t * 1.4),
-                fbm(p + 3.2 * q + vec2(8.3, 2.8) - t * 1.1));
-  float f = fbm(p + 3.6 * r);
+  vec2 r = vec2(fbm(p + 2.0 * q + vec2(1.7, 9.2) + t * 1.4),
+                fbm(p + 2.0 * q + vec2(8.3, 2.8) - t * 1.1));
+  float f = fbm(p + 2.2 * r);
 
   // smoke: deep ink with tinted plumes and a hot core where the plumes fold
   vec3 ink = vec3(0.059, 0.055, 0.051);
-  vec3 smoke = mix(ink, uTint * 0.42, smoothstep(0.32, 0.92, f));
-  smoke = mix(smoke, uTint * 0.95 + 0.06, pow(smoothstep(0.62, 1.0, f * (0.9 + 0.25 * length(q))), 2.6) * 0.75);
-  smoke += vec3(1.0, 0.85, 0.75) * pow(smoothstep(0.78, 1.0, f), 6.0) * 0.25;
+  // kept subtle: a faint tinted haze, not a light show
+  vec3 smoke = mix(ink, mix(ink, uTint, 0.22), smoothstep(0.35, 0.9, f));
+  smoke = mix(smoke, mix(ink, uTint, 0.4), pow(smoothstep(0.6, 1.0, f), 2.0) * 0.35);
   smoke = mix(smoke, ink, smoothstep(0.35, 1.25, length(uv * vec2(0.8, 1.0))));
 
   // marble: layered reds with thin bright veins
   vec3 redD = vec3(0.56, 0.06, 0.04), red = vec3(0.89, 0.15, 0.11), hot = vec3(1.0, 0.5, 0.38);
-  vec3 marble = mix(redD, red, smoothstep(0.15, 0.85, f));
-  float vein = pow(abs(sin((f + r.x * 0.6) * 18.0)), 22.0);
-  marble += hot * vein * 0.22 + vec3(0.25, 0.02, 0.0) * smoothstep(0.55, 1.0, length(q));
-  marble = mix(marble, redD * 0.8, smoothstep(0.6, 1.6, length(uv)));
+  // kept subtle: the flat brand red with a slow, shallow ripple of light and shade
+  vec3 marble = mix(red * 0.9, red * 1.05, smoothstep(0.25, 0.8, f));
+  float vein = pow(abs(sin((f + r.x * 0.4) * 10.0)), 30.0);
+  marble = mix(marble, hot, vein * 0.05);
+  marble = mix(marble, redD, smoothstep(0.9, 1.8, length(uv)) * 0.3);
 
   vec3 col = gl_FragCoord.y < uSplit ? marble : smoke;
-  col += (hash(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) * 0.035; // film grain
+  col += (hash(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) * 0.02; // film grain
   gl_FragColor = vec4(col * uFade, 1.0);
 }

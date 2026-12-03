@@ -218,7 +218,7 @@ async function save(){
   location.reload();
 }
 async function exportFile(){
-  const txt = '/*\n  GEORGI KAMOV · ' + (ED.W.year || '') + ' · CONTENT FILE (exported from edit mode)\n  Replace content.js next to index.html with this file.\n*/\n\nwindow.YEARBOOK = ' + JSON.stringify(ED.W, null, 2).replace(/</g, '\\u003c') + ';\n';
+  const txt = '/*\n  GEORGI KAMOV · ' + (ED.W.year || '') + ' · CONTENT FILE (exported from edit mode)\n  Upload this file to public/content.js in the repository.\n*/\n\nwindow.YEARBOOK = ' + JSON.stringify(ED.W, null, 2).replace(/</g, '\\u003c') + ';\n';
   try {
     if (ED.downloads){ const r = await ED.downloads.save({filename: 'content.js', data: txt}); setStatus(r && r.status === 'saved' ? 'Exported content.js' : 'Export handed over'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/javascript'})); a.download = 'content.js'; document.body.appendChild(a); a.click(); a.remove();

@@ -12,8 +12,6 @@ export function initChrome(D: Content, app: App): void {
   const name = app.name, year = app.year;
 
   $$('[data-year]').forEach((el) => { el.textContent = year; });
-  const vol = $('#hcVol'); if (vol) vol.textContent = year.slice(-2);
-  const ed = $('#hcEd'); if (ed) ed.textContent = year;
   const badge = $('#badgeT'); if (badge) badge.textContent = `${name} · Yearbook ${year} · `.toUpperCase();
 
   clocks();
