@@ -30,7 +30,7 @@ function art(i, k = 0){
   const [a,b,c] = ch === null ? HUES[(i + k * 3) % HUES.length] : [ch + k * 22, ch + 34 + k * 22, ch - 40 + k * 22];
   let s = (i + 3 + k * 11) * 7919;
   const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  return `radial-gradient(70% 60% at ${20+r()*30}% ${15+r()*25}%, hsl(${a} 92% 64%) 0, transparent 62%),radial-gradient(60% 70% at ${60+r()*30}% ${60+r()*30}%, hsl(${b} 88% 55%) 0, transparent 66%),radial-gradient(50% 50% at ${r()*100}% ${70+r()*30}%, hsl(${c} 80% 70% / .8) 0, transparent 60%),linear-gradient(${120+r()*90}deg, hsl(${a} 70% 22%), hsl(${b} 70% 34%))`;
+  return `radial-gradient(70% 60% at ${20+r()*30}% ${15+r()*25}%, hsl(${a} 34% 66%) 0, transparent 62%),radial-gradient(60% 70% at ${60+r()*30}% ${60+r()*30}%, hsl(${b} 28% 52%) 0, transparent 66%),radial-gradient(50% 50% at ${r()*100}% ${70+r()*30}%, hsl(${c} 24% 74% / .7) 0, transparent 60%),linear-gradient(${120+r()*90}deg, hsl(${a} 18% 24%), hsl(${b} 20% 36%))`;
 }
 const coverHTML = (i, imgIdx = 0, withText = true) => {
   const p = P[i] || {}, src = (p.images || [])[imgIdx];
