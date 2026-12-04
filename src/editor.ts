@@ -129,7 +129,7 @@ function buildProjects(box){
     const autoB = h('button', {class: 'eb', type: 'button', text: 'Auto', onclick: () => { delete p.color; sw.style.background = AUTO[i % AUTO.length]; col.value = AUTO[i % AUTO.length]; dirty(); }});
     const imgs = h('div', {class: 'imgs'}, [0, 1, 2].map(k => slot(p.images[k], 'photo ' + (k + 1), u => { p.images[k] = u; p.images = p.images.filter(Boolean); buildProjects(box); }, () => { p.images.splice(k, 1); buildProjects(box); })));
     const logo = h('div', {class: 'logorow'}, slot(p.logo, 'brand logo', u => { p.logo = u; buildProjects(box); }, () => { delete p.logo; buildProjects(box); }, 'logo'),
-      h('p', {class: 'hint', text: 'Brand logo (optional). Shows next to the title on the works wheel and in the folder. An SVG or a PNG with a transparent background works best.'}));
+      h('p', {class: 'hint', text: 'Brand logo (optional). Shows in the top corner of the project card and next to the title in the folder. An SVG or a PNG with a transparent background works best.'}));
     const det = h('details', {}, h('summary', {text: 'Details'}),
       field('Title', p, 'title', {onInput: () => { title.textContent = (String(i + 1).padStart(2, '0')) + ' · ' + (p.title || 'Untitled project'); }}),
       h('div', {class: 'two'}, field('Client or partner', p, 'client'), field('Month', p, 'month')),
