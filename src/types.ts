@@ -2,6 +2,8 @@
 export interface Project {
   title?: string; client?: string; month?: string; role?: string; story?: string;
   number?: string; numberLabel?: string; images?: string[]; color?: string;
+  /** Brand logo shown next to the title (SVG or transparent PNG works best). */
+  logo?: string;
 }
 export interface Content {
   name?: string; year?: string; tagline?: string; portrait?: string; marquee?: string[];

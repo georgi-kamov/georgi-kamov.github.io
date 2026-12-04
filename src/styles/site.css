@@ -214,3 +214,20 @@ a.pill:hover{background:var(--clay);color:var(--paper)}
 .ed .add{margin-top:12px;width:100%}
 .ed .hint{font-size:12px;color:#8d877f;margin:10px 0 0;line-height:1.5}
 .edtip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:410;background:#141312;color:#efebe4;padding:10px 16px;border-radius:999px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;transition:opacity .4s}
+
+/* ---------- brand logos ---------- */
+.plogo{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;height:clamp(44px,4.4vw,64px);min-width:clamp(44px,4.4vw,64px);max-width:clamp(120px,11vw,170px);padding:9px 12px;border-radius:12px;background:var(--paper);box-shadow:0 10px 24px -14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(31,30,27,.06)}
+.plogo img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.wfront .wt{display:flex;align-items:center;gap:clamp(12px,1.2vw,18px);margin:8px 0 10px}
+.wfront .wt h3{margin:0;min-width:0}
+.plogo.sm{height:34px;min-width:34px;max-width:96px;padding:6px 8px;border-radius:7px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(31,30,27,.08)}
+.plogo.md{height:40px;min-width:40px;max-width:120px;padding:7px 10px;border-radius:9px}
+.sheet .n{display:flex;align-items:center;gap:14px}
+.print{cursor:pointer;transition:box-shadow .4s}
+.print.lead{box-shadow:0 34px 60px -22px rgba(0,0,0,.7)}
+@media(max-width:760px){.plogo{height:40px;min-width:40px;max-width:110px;padding:7px 9px;border-radius:10px}}
+.ed .logorow{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ed .logorow .hint{margin:0}
+.ed .slot.logo{flex:none;aspect-ratio:3/2;width:96px;background-color:var(--paper);background-size:contain;background-origin:content-box;padding:10px}
+.ed .slot.logo:not(.has){background-color:#1d1c1a}
+.ed .slot.logo .x{top:3px;right:3px;width:22px;height:22px;font-size:10px}

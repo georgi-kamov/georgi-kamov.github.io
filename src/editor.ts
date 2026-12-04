@@ -76,14 +76,15 @@ function field(label, obj, key, opts = {}){
   return h('label', {}, label, inp);
 }
 
-async function processImage(file){
+async function processImage(file, logo = false){
   let blob = file;
-  try {
+  if (logo && /svg/.test(file.type)) {} // keep SVG logos as they are
+  else try {
     const bmp = await createImageBitmap(file);
-    const sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const sc = Math.min(1, (logo ? 800 : 1800) / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    blob = await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
+    blob = await new Promise(r => c.toBlob(b => r(b || file), logo ? 'image/png' : 'image/jpeg', .86));
   } catch {}
   if (ED.assets){
     try { const a = await ED.assets.upload(blob); return a.url; }
@@ -93,17 +94,17 @@ async function processImage(file){
 }
 const picker = h('input', {type: 'file', accept: 'image/*', hidden: ''});
 document.body.appendChild(picker);
-function pickImage(){
+function pickImage(logo = false){
   return new Promise(res => {
     picker.value = '';
-    picker.onchange = async () => { const fl = picker.files && picker.files[0]; if (!fl) return res(null); setStatus('Processing photo…'); const u = await processImage(fl); setStatus('Photo added, unsaved'); res(u); };
+    picker.onchange = async () => { const fl = picker.files && picker.files[0]; if (!fl) return res(null); setStatus(logo ? 'Processing logo…' : 'Processing photo…'); const u = await processImage(fl, logo); setStatus(logo ? 'Logo added, unsaved' : 'Photo added, unsaved'); res(u); };
     picker.click();
   });
 }
 function slot(src, label, onSet, onClear, cls = ''){
   const el = h('div', {class: 'slot ' + cls + (src ? ' has' : ''), tabindex: '0', role: 'button', 'aria-label': src ? 'Replace ' + label : 'Add ' + label, text: src ? '' : '+ ' + label});
   if (src) el.style.backgroundImage = 'url(' + JSON.stringify(src) + ')';
-  const go = async () => { const u = await pickImage(); if (u){ onSet(u); dirty(); } };
+  const go = async () => { const u = await pickImage(/\blogo\b/.test(cls)); if (u){ onSet(u); dirty(); } };
   el.addEventListener('click', go);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
   if (src){ const x = h('button', {class: 'x', type: 'button', 'aria-label': 'Remove ' + label, text: '✕', onclick: e => { e.stopPropagation(); onClear(); dirty(); }}); el.append(x); }
@@ -127,15 +128,17 @@ function buildProjects(box){
     col.addEventListener('input', () => { p.color = col.value; sw.style.background = col.value; dirty(); });
     const autoB = h('button', {class: 'eb', type: 'button', text: 'Auto', onclick: () => { delete p.color; sw.style.background = AUTO[i % AUTO.length]; col.value = AUTO[i % AUTO.length]; dirty(); }});
     const imgs = h('div', {class: 'imgs'}, [0, 1, 2].map(k => slot(p.images[k], 'photo ' + (k + 1), u => { p.images[k] = u; p.images = p.images.filter(Boolean); buildProjects(box); }, () => { p.images.splice(k, 1); buildProjects(box); })));
+    const logo = h('div', {class: 'logorow'}, slot(p.logo, 'brand logo', u => { p.logo = u; buildProjects(box); }, () => { delete p.logo; buildProjects(box); }, 'logo'),
+      h('p', {class: 'hint', text: 'Brand logo (optional). Shows next to the title on the works wheel and in the folder. An SVG or a PNG with a transparent background works best.'}));
     const det = h('details', {}, h('summary', {text: 'Details'}),
       field('Title', p, 'title', {onInput: () => { title.textContent = (String(i + 1).padStart(2, '0')) + ' · ' + (p.title || 'Untitled project'); }}),
       h('div', {class: 'two'}, field('Client or partner', p, 'client'), field('Month', p, 'month')),
       field('Your role', p, 'role'),
       field('Story', p, 'story', {area: true}),
       h('div', {class: 'two'}, field('Big number', p, 'number', {ph: 'e.g. 120'}), field('What it counts', p, 'numberLabel')));
-    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Colour for the cover art', autoB), h('p', {class: 'hint', text: 'Photos (the first is the cover)'}), imgs, det));
+    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Colour for the cover art', autoB), h('p', {class: 'hint', text: 'Photos (the first is the cover)'}), imgs, logo, det));
   });
-  box.append(h('button', {class: 'eb add', type: 'button', text: '+ Add project', onclick: () => { W.projects.push({title: '', client: '', month: '', role: '', story: '', number: '', numberLabel: '', images: []}); dirty(); buildProjects(box); }}));
+  box.append(h('button', {class: 'eb add', type: 'button', text: '+ Add project', onclick: () => { W.projects.push({title: '', client: '', month: '', role: '', story: '', number: '', numberLabel: '', images: [], logo: ''}); dirty(); buildProjects(box); }}));
 }
 
 function buildEditor(){
