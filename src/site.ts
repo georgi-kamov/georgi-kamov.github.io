@@ -36,7 +36,7 @@ function art(i, k = 0){
 const logoHTML = (p, cls = '') => p && p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc((p.client || p.title || 'Brand') + ' logo')}"></span>` : '';
 
 const coverHTML = (i, imgIdx = 0, withText = true) => {
-  const p = P[i] || {}, src = (p.images || [])[imgIdx];
+  const p = P[i] || {}, src = (withText && p.cover) || (p.images || [])[imgIdx];
   return `<div class="cover">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<div class="art" style="background:${art(i, imgIdx)}"></div>`}${withText ? `<span class="ix">${two(i)}</span>${logoHTML(p, 'cv')}<span class="ct ${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</span>` : ''}</div>`;
 };
 
@@ -320,7 +320,8 @@ const modal = $('#modal'), folder = $('#folder'), fcover = $('#fcover'), prints 
 let openI = -1, ftl = null, lastFocus = null;
 function fillFolder(i){
   const p = P[i] || {};
-  $('#mbg').innerHTML = p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
+  const bg = p.cover || (p.images || [])[0];
+  $('#mbg').innerHTML = bg ? `<img src="${esc(bg)}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
   fcover.innerHTML = `<div class="lbl">${logoHTML(p, 'sm')}<b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
   prints.innerHTML = [0, 1, 2].map(k => `<div class="print">${coverHTML(i, k, false)}<small>${(p.images || [])[k] ? '' : 'Photo ' + (k + 1)}</small></div>`).join('');
   $('#sheet').innerHTML = `<div class="n">Project ${two(i)}</div><div class="st">${f(p.title, 'Project title', 'h3')}${logoHTML(p, 'md')}</div><dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;

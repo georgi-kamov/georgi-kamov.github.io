@@ -10,7 +10,8 @@ and goes live about a minute later. Empty fields (`""`) show as soft grey placeh
 
 - **Photos:** upload them to `public/images/` and write their names in content.js,
   e.g. `portrait: "images/georgi.jpg"`. The hero photo is `portrait`, the foreword arch is
-  `foreword.image`, and each project has `images: [...]` (the first is its cover).
+  `foreword.image`, and each project has `images: [...]` for its folder and an optional `cover`
+  photo for its card on the works wheel (without it, the first image is used).
   Photos around 1800px on the long side look sharp without being heavy.
 - **Projects:** copy or delete a `{ ... }` block. `color` sets the hue of its cover art
   (shown in a muted, soft version), e.g. `color: "#a8775f"`.

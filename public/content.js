@@ -11,8 +11,9 @@
     portrait: "images/georgi.jpg"            (hero photo behind the name)
     foreword.image: "images/georgi-desk.jpg" (arch photo beside the letter)
     images: ["images/workshop-1.jpg", "images/team.jpg", "images/stage.jpg"]
-  The first image of a project is its cover. Up to three are shown when the
-  project's folder opens. With no photos, each project gets its own colour art.
+  Up to three images are shown when a project's folder opens. A project's
+  card on the works wheel uses its cover photo, e.g. cover: "images/card.jpg",
+  or the first of its images when cover is left "". With no photos, each project gets its own colour art.
   Each project can have a colour for its cover art and backdrop, e.g. color: "#e3261c".
   Each project can also have a brand logo, shown in the top corner of its
   card and next to the title in its folder, e.g. logo: "images/brand-logo.svg".
@@ -47,6 +48,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0d00"
     },
     {
@@ -59,6 +61,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     },
     {
@@ -71,6 +74,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     },
     {
@@ -83,6 +87,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     },
     {
@@ -95,6 +100,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     },
     {
@@ -107,6 +113,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     },
     {
@@ -119,6 +126,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
+      "cover": "",
       "color": "#ff0000"
     }
   ],

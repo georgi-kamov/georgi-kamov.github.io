@@ -72,6 +72,9 @@ section,.marq{position:relative;z-index:1}
 .totop:hover{background:var(--clay);border-color:var(--clay);color:var(--paper)}
 .footname{display:block;overflow:hidden;margin-top:clamp(40px,8vh,90px);font:400 clamp(72px,16.5vw,300px)/.86 "Instrument Serif",serif;letter-spacing:-.04em;white-space:nowrap;padding-bottom:.08em}
 .footname span{display:inline-block}
+.madeby{margin:14px 0 0;font-size:11px;letter-spacing:.04em;opacity:.5;text-align:center}
+.madeby a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.madeby a:hover{opacity:.8}
 .foot-base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid rgba(243,239,232,.3);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 @media(max-width:760px){.foot-cols{grid-template-columns:1fr 1fr}.totop{grid-column:1/-1;justify-self:start}.hend-cap{top:calc(-1 * clamp(130px,30vw,540px) * .52 - 26px)}}
 
