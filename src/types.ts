@@ -4,6 +4,8 @@ export interface Project {
   number?: string; numberLabel?: string; images?: string[]; color?: string;
   /** Brand logo shown next to the title (SVG or transparent PNG works best). */
   logo?: string;
+  /** Photo for the project card on the works wheel and the folder backdrop. Falls back to the first photo. */
+  cover?: string;
 }
 export interface Content {
   name?: string; year?: string; tagline?: string; portrait?: string; marquee?: string[];

@@ -128,6 +128,8 @@ function buildProjects(box){
     col.addEventListener('input', () => { p.color = col.value; sw.style.background = col.value; dirty(); });
     const autoB = h('button', {class: 'eb', type: 'button', text: 'Auto', onclick: () => { delete p.color; sw.style.background = AUTO[i % AUTO.length]; col.value = AUTO[i % AUTO.length]; dirty(); }});
     const imgs = h('div', {class: 'imgs'}, [0, 1, 2].map(k => slot(p.images[k], 'photo ' + (k + 1), u => { p.images[k] = u; p.images = p.images.filter(Boolean); buildProjects(box); }, () => { p.images.splice(k, 1); buildProjects(box); })));
+    const cover = h('div', {class: 'logorow'}, slot(p.cover, 'card background', u => { p.cover = u; buildProjects(box); }, () => { delete p.cover; buildProjects(box); }, 'cover'),
+      h('p', {class: 'hint', text: 'Card background (optional). Fills the project card on the works wheel and the backdrop behind the open folder. Without it, the first folder photo is used.'}));
     const logo = h('div', {class: 'logorow'}, slot(p.logo, 'brand logo', u => { p.logo = u; buildProjects(box); }, () => { delete p.logo; buildProjects(box); }, 'logo'),
       h('p', {class: 'hint', text: 'Brand logo (optional). Shows in the top corner of the project card and next to the title in the folder. An SVG or a PNG with a transparent background works best.'}));
     const det = h('details', {}, h('summary', {text: 'Details'}),
@@ -136,9 +138,9 @@ function buildProjects(box){
       field('Your role', p, 'role'),
       field('Story', p, 'story', {area: true}),
       h('div', {class: 'two'}, field('Big number', p, 'number', {ph: 'e.g. 120'}), field('What it counts', p, 'numberLabel')));
-    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Colour for the cover art', autoB), h('p', {class: 'hint', text: 'Photos (the first is the cover)'}), imgs, logo, det));
+    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Colour for the cover art', autoB), cover, h('p', {class: 'hint', text: 'Folder photos (up to three)'}), imgs, logo, det));
   });
-  box.append(h('button', {class: 'eb add', type: 'button', text: '+ Add project', onclick: () => { W.projects.push({title: '', client: '', month: '', role: '', story: '', number: '', numberLabel: '', images: [], logo: ''}); dirty(); buildProjects(box); }}));
+  box.append(h('button', {class: 'eb add', type: 'button', text: '+ Add project', onclick: () => { W.projects.push({title: '', client: '', month: '', role: '', story: '', number: '', numberLabel: '', images: [], logo: '', cover: ''}); dirty(); buildProjects(box); }}));
 }
 
 function buildEditor(){

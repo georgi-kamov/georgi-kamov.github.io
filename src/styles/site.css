@@ -230,4 +230,5 @@ a.pill:hover{background:var(--clay);color:var(--paper)}
 .ed .logorow .hint{margin:0}
 .ed .slot.logo{flex:none;aspect-ratio:3/2;width:96px;background-color:var(--paper);background-size:contain;background-origin:content-box;padding:10px}
 .ed .slot.logo:not(.has){background-color:#1d1c1a}
+.ed .slot.cover{flex:none;aspect-ratio:3/2;width:120px}
 .ed .slot.logo .x{top:3px;right:3px;width:22px;height:22px;font-size:10px}
