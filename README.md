@@ -12,8 +12,8 @@ and goes live about a minute later. Empty fields (`""`) show as soft grey placeh
   e.g. `portrait: "images/georgi.jpg"`. The hero photo is `portrait`, the foreword arch is
   `foreword.image`, and each project has `images: [...]` (the first is its cover).
   Photos around 1800px on the long side look sharp without being heavy.
-- **Projects:** copy or delete a `{ ... }` block. `color` sets the cover art and the
-  colour of the smoke behind the wheel, e.g. `color: "#e3261c"`.
+- **Projects:** copy or delete a `{ ... }` block. `color` sets the hue of its cover art
+  (shown in a muted, soft version), e.g. `color: "#a8775f"`.
 - **Months:** write a project's `month` as a month name ("March", "Mar 2026"),
   and it lights up on the timeline above the wheel.
 
@@ -23,20 +23,18 @@ press **Export content.js** and upload that file to `public/content.js`.
 
 ## The scenes
 
-1. **Preloader:** an ink-black counter that hands over to the hero.
-2. **Hero:** the outlined name over the photo, with an ink blob that follows the cursor.
+1. **Hero:** the outlined name over the photo, with an ink blob that follows the cursor.
    On scroll the name slides apart, the photo closes, the scene blurs out and 2026 comes into focus over a month ruler.
-3. **Foreword:** an arched photo, a turning badge and a letter whose words light up as you read.
-4. **Works:** a ring of covers that opens into a 3D wheel over live WebGL ink smoke tinted by the front project's colour.
+2. **Foreword:** an arched photo, a turning badge and a letter whose words light up as you read.
+3. **Works:** a ring of covers that opens into a 3D wheel.
    Each project opens as a frosted glass folder.
-5. **Numbers:** counters that run up when they come into view.
-6. **Contact:** the closing line fills with colour on scroll over a WebGL red marble, then the footer with Sofia's local time.
+4. **Numbers:** counters that run up when they come into view.
+5. **Contact:** the closing line fills in as you scroll, then the footer with Sofia's local time.
 
 ## Code
 
-Vite + TypeScript, Three.js (one full-screen shader in `src/gl/`), GSAP ScrollTrigger and Lenis smooth scrolling.
-Fonts (Instrument Serif, Inter Tight) are self-hosted. It respects reduced-motion settings, and without WebGL
-it falls back to flat colours.
+Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling.
+Fonts (Instrument Serif, Inter Tight) are self-hosted. It respects reduced-motion settings.
 
 ```
 npm install
@@ -45,4 +43,4 @@ npm run build     # production build in dist/
 ```
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages.
-In the repository settings, Pages → Source must be set to **GitHub Actions**.
+In the repository settings, Pages → Source is set to **GitHub Actions** (keep it that way).

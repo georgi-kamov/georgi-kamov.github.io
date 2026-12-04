@@ -109,7 +109,7 @@ function slot(src, label, onSet, onClear, cls = ''){
   if (src){ const x = h('button', {class: 'x', type: 'button', 'aria-label': 'Remove ' + label, text: '✕', onclick: e => { e.stopPropagation(); onClear(); dirty(); }}); el.append(x); }
   return el;
 }
-const AUTO = ['#e3261c', '#7b3fe4', '#14a38b', '#f08c1c', '#2fae5e', '#3b6fe0', '#e0357b', '#d4a514'];
+const AUTO = ['#a8775f', '#7d8471', '#6f7f8a', '#b09a72', '#8a7a8e', '#6e8a7a', '#a5806f', '#8c8a6e'];
 
 function buildProjects(box){
   box.replaceChildren();
@@ -177,7 +177,7 @@ function rebuildBody(){
       h('div', {class: 'two'}, field('Name', W, 'name'), field('Year', W, 'year')),
       field('Tagline', W, 'tagline'),
       h('p', {class: 'hint', text: 'Hero photo (behind the name)'}), portBox,
-      h('label', {}, 'Words in the red band (comma separated)', marq)),
+      h('label', {}, 'Words in the scrolling band (comma separated)', marq)),
     h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (the arch beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
     h('details', {open: ''}, h('summary', {text: 'Projects (' + (W.projects || []).length + ')'}), projBox),
     h('details', {}, h('summary', {text: 'Year in numbers'}), nums),
