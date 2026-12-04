@@ -14,8 +14,8 @@ and goes live about a minute later. Empty fields (`""`) show as soft grey placeh
   Photos around 1800px on the long side look sharp without being heavy.
 - **Projects:** copy or delete a `{ ... }` block. `color` sets the hue of its cover art
   (shown in a muted, soft version), e.g. `color: "#a8775f"`.
-- **Brand logos:** `logo: "images/brand-logo.svg"` on a project shows the logo next to its
-  title on the works wheel and in its folder. An SVG or a transparent PNG works best;
+- **Brand logos:** `logo: "images/brand-logo.svg"` on a project shows the logo in the top
+  corner of its card on the works wheel and next to the title in its folder. An SVG or a transparent PNG works best;
   leave it `""` for none. In edit mode, each project has a "Brand logo" slot.
 - **Months:** write a project's `month` as a month name ("March", "Mar 2026"),
   and it lights up on the timeline above the wheel.

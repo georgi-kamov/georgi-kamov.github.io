@@ -14,8 +14,8 @@
   The first image of a project is its cover. Up to three are shown when the
   project's folder opens. With no photos, each project gets its own colour art.
   Each project can have a colour for its cover art and backdrop, e.g. color: "#e3261c".
-  Each project can also have a brand logo, shown next to its title on the
-  works wheel and in its folder, e.g. logo: "images/brand-logo.svg".
+  Each project can also have a brand logo, shown in the top corner of its
+  card and next to the title in its folder, e.g. logo: "images/brand-logo.svg".
   An SVG or a PNG with a transparent background works best. Leave it ""
   for no logo.
 

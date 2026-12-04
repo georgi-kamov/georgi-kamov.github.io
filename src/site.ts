@@ -32,13 +32,13 @@ function art(i, k = 0){
   const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   return `radial-gradient(70% 60% at ${20+r()*30}% ${15+r()*25}%, hsl(${a} 52% 66%) 0, transparent 62%),radial-gradient(60% 70% at ${60+r()*30}% ${60+r()*30}%, hsl(${b} 44% 52%) 0, transparent 66%),radial-gradient(50% 50% at ${r()*100}% ${70+r()*30}%, hsl(${c} 36% 74% / .7) 0, transparent 60%),linear-gradient(${120+r()*90}deg, hsl(${a} 26% 24%), hsl(${b} 30% 36%))`;
 }
-const coverHTML = (i, imgIdx = 0, withText = true) => {
-  const p = P[i] || {}, src = (p.images || [])[imgIdx];
-  return `<div class="cover">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<div class="art" style="background:${art(i, imgIdx)}"></div>`}${withText ? `<span class="ix">${two(i)}</span><span class="ct ${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</span>` : ''}</div>`;
-};
-
 /* brand logo chip: a light tile so any logo (dark or light) stays readable */
 const logoHTML = (p, cls = '') => p && p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc((p.client || p.title || 'Brand') + ' logo')}"></span>` : '';
+
+const coverHTML = (i, imgIdx = 0, withText = true) => {
+  const p = P[i] || {}, src = (p.images || [])[imgIdx];
+  return `<div class="cover">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<div class="art" style="background:${art(i, imgIdx)}"></div>`}${withText ? `<span class="ix">${two(i)}</span>${logoHTML(p, 'cv')}<span class="ct ${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</span>` : ''}</div>`;
+};
 
 /* ---------- static content ---------- */
 const splitChars = w => [...w].map(ch => `<span class="c">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
@@ -282,7 +282,7 @@ function renderWheel(){
   const fi = clamp(Math.round(pos), 0, N - 1);
   if (fi !== frontI){
     frontI = fi; const p = P[fi] || {};
-    wf.innerHTML = `<div class="n">${two(fi)} / ${two(N - 1)}</div><div class="wt${p.logo ? ' has-logo' : ''}">${logoHTML(p)}<h3 class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</h3></div><p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(' · ')) : '<span class="ph">Client · Month</span>'}</p>`;
+    wf.innerHTML = `<div class="n">${two(fi)} / ${two(N - 1)}</div><h3 class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</h3><p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(' · ')) : '<span class="ph">Client · Month</span>'}</p>`;
     document.querySelectorAll('#windex button').forEach((b, i) => b.classList.toggle('on', i === fi));
     $('#wnum').textContent = two(fi);
     const mi = monthIndex(p.month);
@@ -323,7 +323,7 @@ function fillFolder(i){
   $('#mbg').innerHTML = p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
   fcover.innerHTML = `<div class="lbl">${logoHTML(p, 'sm')}<b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
   prints.innerHTML = [0, 1, 2].map(k => `<div class="print">${coverHTML(i, k, false)}<small>${(p.images || [])[k] ? '' : 'Photo ' + (k + 1)}</small></div>`).join('');
-  $('#sheet').innerHTML = `<div class="n">${logoHTML(p, 'md')}<span>Project ${two(i)}</span></div>${f(p.title, 'Project title', 'h3')}<dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
+  $('#sheet').innerHTML = `<div class="n">Project ${two(i)}</div><div class="st">${f(p.title, 'Project title', 'h3')}${logoHTML(p, 'md')}</div><dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
   const h = $('#sheet h3'); if (h) h.id = 'mTitle';
 }
 /* print poses: fanned out, middle on top; the hovered one comes forward */
