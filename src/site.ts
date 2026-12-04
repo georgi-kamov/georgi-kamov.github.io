@@ -37,6 +37,9 @@ const coverHTML = (i, imgIdx = 0, withText = true) => {
   return `<div class="cover">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<div class="art" style="background:${art(i, imgIdx)}"></div>`}${withText ? `<span class="ix">${two(i)}</span><span class="ct ${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</span>` : ''}</div>`;
 };
 
+/* brand logo chip: a light tile so any logo (dark or light) stays readable */
+const logoHTML = (p, cls = '') => p && p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc((p.client || p.title || 'Brand') + ' logo')}"></span>` : '';
+
 /* ---------- static content ---------- */
 const splitChars = w => [...w].map(ch => `<span class="c">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
 const [first, ...rest] = NAME.split(' ');
@@ -279,7 +282,7 @@ function renderWheel(){
   const fi = clamp(Math.round(pos), 0, N - 1);
   if (fi !== frontI){
     frontI = fi; const p = P[fi] || {};
-    wf.innerHTML = `<div class="n">${two(fi)} / ${two(N - 1)}</div><h3 class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</h3><p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(' · ')) : '<span class="ph">Client · Month</span>'}</p>`;
+    wf.innerHTML = `<div class="n">${two(fi)} / ${two(N - 1)}</div><div class="wt${p.logo ? ' has-logo' : ''}">${logoHTML(p)}<h3 class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</h3></div><p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(' · ')) : '<span class="ph">Client · Month</span>'}</p>`;
     document.querySelectorAll('#windex button').forEach((b, i) => b.classList.toggle('on', i === fi));
     $('#wnum').textContent = two(fi);
     const mi = monthIndex(p.month);
@@ -318,26 +321,47 @@ let openI = -1, ftl = null, lastFocus = null;
 function fillFolder(i){
   const p = P[i] || {};
   $('#mbg').innerHTML = p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
-  fcover.innerHTML = `<div class="lbl"><b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
+  fcover.innerHTML = `<div class="lbl">${logoHTML(p, 'sm')}<b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
   prints.innerHTML = [0, 1, 2].map(k => `<div class="print">${coverHTML(i, k, false)}<small>${(p.images || [])[k] ? '' : 'Photo ' + (k + 1)}</small></div>`).join('');
-  $('#sheet').innerHTML = `<div class="n">Project ${two(i)}</div>${f(p.title, 'Project title', 'h3')}<dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
+  $('#sheet').innerHTML = `<div class="n">${logoHTML(p, 'md')}<span>Project ${two(i)}</span></div>${f(p.title, 'Project title', 'h3')}<dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
   const h = $('#sheet h3'); if (h) h.id = 'mTitle';
 }
+/* print poses: fanned out, middle on top; the hovered one comes forward */
+let printsReady = false, frontK = 1;
+const pose = (k, wide, lead) => {
+  const x = (k - 1) * (wide ? 36 : 26);
+  if (lead === k) return {xPercent: x * 1.1, yPercent: -10, rotate: (k - 1) * 3, scale: 1.07, z: 90};
+  return {xPercent: x, yPercent: k === 1 ? -6 : 4, rotate: (k - 1) * 9, scale: lead == null ? 1 : .97, z: k === 1 ? 30 : 0};
+};
+function bringForward(lead){
+  if (!printsReady || lead === frontK) return;
+  frontK = lead;
+  const pr = [...prints.children], wide = innerWidth > 760;
+  pr.forEach((el, k) => {
+    el.classList.toggle('lead', k === lead && lead !== -1);
+    const o = pose(k, wide, lead === -1 ? null : lead);
+    if (reduce) gsap.set(el, o); else gsap.to(el, {...o, duration: .55, ease: 'power3.out', overwrite: 'auto'});
+  });
+}
+prints.addEventListener('pointerover', e => { const el = e.target.closest('.print'); if (el) bringForward([...prints.children].indexOf(el)); });
+prints.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') bringForward(-1); });
+
 function openFolder(i){
   openI = (i + N) % N; lastFocus = document.activeElement;
   fillFolder(openI);
   modal.hidden = false; lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden';
   const pr = [...prints.children], wide = innerWidth > 760;
-  if (!hasG || reduce){ clip.style.opacity = 0; fcover.style.transform = 'rotateY(-170deg)'; pr.forEach((el, k) => el.style.transform = `translateX(${(k - 1) * (wide ? 36 : 26)}%) rotate(${(k - 1) * 8}deg)`); $('#mClose').focus(); return; }
+  printsReady = false; frontK = -1;
+  if (!hasG || reduce){ clip.style.opacity = 0; fcover.style.transform = 'rotateY(-170deg)'; pr.forEach((el, k) => gsap.set(el, pose(k, wide, null))); printsReady = true; $('#mClose').focus(); return; }
   ftl && ftl.kill();
-  gsap.set(clip, {y: 0, opacity: 1}); gsap.set(fcover, {rotateY: 0}); gsap.set(pr, {x: 0, y: 0, rotate: (k) => (k - 1) * 2, scale: .94});
+  gsap.set(clip, {y: 0, opacity: 1}); gsap.set(fcover, {rotateY: 0}); gsap.set(pr, {x: 0, y: 0, z: 0, rotate: (k) => (k - 1) * 2, scale: .94});
   gsap.set(folder, {y: 40, opacity: 0, rotateX: 10}); gsap.set('#sheet', {opacity: 0, x: 30}); gsap.set('#mbg', {opacity: 0});
-  ftl = gsap.timeline()
+  ftl = gsap.timeline({onComplete: () => { printsReady = true; }})
     .to('#mbg', {opacity: 1, duration: .5, ease: 'power1.out'})
     .to(folder, {y: 0, opacity: 1, rotateX: 0, duration: .7, ease: 'power3.out'}, '<.05')
     .to(clip, {y: -70, opacity: 0, rotate: -8, duration: .45, ease: 'power2.in'}, '+=.1')
     .to(fcover, {rotateY: -168, duration: 1.0, ease: 'power3.inOut'}, '-=.1')
-    .to(pr, {xPercent: k => (k - 1) * (wide ? 36 : 26), yPercent: k => k === 1 ? -6 : 4, rotate: k => (k - 1) * 9, scale: 1, duration: .9, ease: 'back.out(1.3)', stagger: .07}, '-=.55')
+    .to(pr, {xPercent: k => pose(k, wide, null).xPercent, yPercent: k => pose(k, wide, null).yPercent, rotate: k => pose(k, wide, null).rotate, z: k => pose(k, wide, null).z, scale: 1, duration: .9, ease: 'back.out(1.3)', stagger: .07}, '-=.55')
     .to('#sheet', {opacity: 1, x: 0, duration: .7, ease: 'power3.out'}, '-=.7');
   $('#mClose').focus({preventScroll: true});
 }
