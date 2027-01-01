@@ -1,419 +1,423 @@
-// @ts-nocheck
 /*
-  The page itself: hero, marquee, foreword, works wheel, frosted folders,
-  numbers and contact. Ported from the first single-file version, so it is
-  left untyped; the newer modules (gl/, details/) are strict TypeScript.
+  The page: side panel with the paper plane, hero, foreword, works deck,
+  project folders, numbers and contact.
 */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import type { Hooks } from './types';
+import { contrastColor, projectColor, textOn } from './colors';
+import type { App, Content, Project } from './types';
 
-export function boot(D, hooks: Hooks = {}){
-const P = (D.projects && D.projects.length) ? D.projects : [{}];
-const N = P.length;
-const YR = D.year || '2026';
-const NAME = D.name || 'Georgi Kamov';
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f = (v, hint, tag = 'span', cls = '') => v ? `<${tag} class="${cls}">${esc(v)}</${tag}>` : `<${tag} class="${cls} ph">${esc(hint)}</${tag}>`;
-const two = i => String(i + 1).padStart(2, '0');
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
+const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
+const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+/** The value, or a soft placeholder hint when it is empty. */
+const f = (v: string | undefined, hint: string, tag = 'span', cls = '') => `<${tag} class="${cls}${v ? '' : ' ph'}">${esc(v || hint)}</${tag}>`;
+const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOTS = ['#3c42b9', '#e84125', '#ffffff', '#8f3f97'];
 
-/* generated cover art per project, so empty projects still look intentional */
-const HUES = [[8,28,350],[262,300,220],[190,160,230],[38,14,330],[148,190,90],[220,260,190],[330,10,280],[52,30,12]];
-const hexHue = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return null; const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(h * 60 + 360) % 360; };
-function art(i, k = 0){
-  const ch = hexHue((P[i] || {}).color);
-  const [a,b,c] = ch === null ? HUES[(i + k * 3) % HUES.length] : [ch + k * 22, ch + 34 + k * 22, ch - 40 + k * 22];
-  let s = (i + 3 + k * 11) * 7919;
-  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  return `radial-gradient(70% 60% at ${20+r()*30}% ${15+r()*25}%, hsl(${a} 52% 66%) 0, transparent 62%),radial-gradient(60% 70% at ${60+r()*30}% ${60+r()*30}%, hsl(${b} 44% 52%) 0, transparent 66%),radial-gradient(50% 50% at ${r()*100}% ${70+r()*30}%, hsl(${c} 36% 74% / .7) 0, transparent 60%),linear-gradient(${120+r()*90}deg, hsl(${a} 26% 24%), hsl(${b} 30% 36%))`;
-}
-/* brand logo chip: a light tile so any logo (dark or light) stays readable */
-const logoHTML = (p, cls = '') => p && p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc((p.client || p.title || 'Brand') + ' logo')}"></span>` : '';
+export function boot(D: Content): App {
+  const P: Project[] = D.projects?.length ? D.projects : [{}];
+  const N = P.length;
+  const YEAR = D.year || '2026';
+  const NAME = D.name || 'Georgi Kamov';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const main = $('#main');
+  const narrow = () => innerWidth <= 900;
+  const colors = P.map((p, i) => projectColor(p.color, i));
 
-const coverHTML = (i, imgIdx = 0, withText = true) => {
-  const p = P[i] || {}, src = (withText && p.cover) || (p.images || [])[imgIdx];
-  return `<div class="cover">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<div class="art" style="background:${art(i, imgIdx)}"></div>`}${withText ? `<span class="ix">${two(i)}</span>${logoHTML(p, 'cv')}<span class="ct ${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</span>` : ''}</div>`;
-};
+  gsap.registerPlugin(ScrollTrigger);
 
-/* ---------- static content ---------- */
-const splitChars = w => [...w].map(ch => `<span class="c">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
-const [first, ...rest] = NAME.split(' ');
-$('#h1').textContent = NAME + ', ' + YR;
-$('#navyr').textContent = YR; $('#yy').textContent = YR.slice(-2);
-$('#hyr').textContent = 'Yearbook ' + YR; $('#hbig').textContent = YR;
-$('#tagline').innerHTML = f(D.tagline, 'A short line about the year');
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-$('#ruler').innerHTML = MON.map(m => `<span><i></i><em>${m}</em><em class="s">${m[0]}</em></span>`).join('') + '<b class="ruler-fill"></b>';
-const foreImg = (D.foreword && D.foreword.image) || '';
-const portraitHTML = (cap) => foreImg ? `<img src="${esc(foreImg)}" alt="${esc(NAME)}">` : `<div class="mono"><b>${esc(NAME.split(' ').map(w => w[0]).join(''))}</b>${cap ? `<span>Portrait</span>` : ''}</div>`;
-const heroPortrait = () => D.portrait ? `<img src="${esc(D.portrait)}" alt="">` : `<div class="mono hm"></div>`;
-const layerHTML = isInk => `<div class="hport"><div class="pimg${D.portrait ? '' : ' ph'}">${heroPortrait()}</div>${!isInk && !D.portrait ? '<span class="hcap">Hero photo</span>' : ''}</div><div class="hname"><span class="hline a"><span class="w">${splitChars(first)}</span></span><span class="hline b"><span class="w">${splitChars(rest.join(' '))}</span></span></div>`;
-$('#hBase').innerHTML = layerHTML(false); $('#hInk').innerHTML = layerHTML(true);
-const mWords = (D.marquee && D.marquee.length ? D.marquee : ['Projects', 'Workshops', 'Talks', 'Teams', 'Ideas']).concat([YR]);
-const mtrack = $('#mtrack');
-mtrack.innerHTML = Array(4).fill(mWords.map(w => `<span>${esc(w)}<i></i></span>`).join('')).join('');
-const mtrack2 = $('#mtrack2');
-const mWords2 = [NAME, 'Yearbook ' + YR, 'The year in review'];
-mtrack2.innerHTML = Array(6).fill(mWords2.map(w => `<span>${esc(w)}<i></i></span>`).join('')).join('');
-$('#arch').innerHTML = portraitHTML(false) + (foreImg ? '' : '<span class="cap">Foreword photo</span>');
-
-const L = $('#letter');
-const ftext = D.foreword?.text;
-if (ftext){ L.innerHTML = ftext.split(/\s+/).map(w => `<span class="wd">${esc(w)}</span>`).join(' '); }
-else { L.classList.add('ph'); L.innerHTML = 'A short letter about the year: what it was about, what changed, who you worked with, and what you are proud of.'.split(' ').map(w => `<span class="wd">${w}</span>`).join(' '); }
-$('#sig').innerHTML = f(D.foreword?.signature, 'Signature');
-$('#sigName').textContent = NAME + ', ' + YR;
-$('#bigname').textContent = NAME;
-
-$('#ngrid').innerHTML = (D.numbers && D.numbers.length ? D.numbers : [{},{},{},{}]).slice(0, 4).map(s =>
-  `<div><div class="v" data-v="${esc(s.value || '')}">${s.value ? esc(s.value) : '00'}</div>${f(s.label, 'What it counts', 'div', 'k')}</div>`).join('');
-$('#numsTitle').textContent = YR + ' in numbers';
-
-const C = D.closing || {};
-const ctitle = C.title || 'A closing line, an invitation to get in touch';
-$('#closeTitle').innerHTML = `<span class="${C.title ? '' : 'ph'}">${ctitle.split(/\s+/).map(w => `<span class="fw">${esc(w)}</span>`).join(' ')}</span>`;
-const url = v => /^https:\/\//.test(v) ? v : 'https://' + String(v).replace(/^https?:\/\//, '');
-$('#contact').innerHTML = [
-  C.email ? `<a class="pill" href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : `<span class="pill ph">Email</span>`,
-  C.website ? `<a class="pill" href="${esc(url(C.website))}">${esc(C.website)}</a>` : `<span class="pill ph">Website</span>`,
-  C.linkedin ? `<a class="pill" href="${esc(url(C.linkedin))}">LinkedIn</a>` : `<span class="pill ph">LinkedIn</span>`,
-  C.facebook ? `<a class="pill" href="${esc(url(C.facebook))}">Facebook</a>` : `<span class="pill ph">Facebook</span>`
-].join('');
-function renderClose(p){
-  const ws = [...document.querySelectorAll('#closeTitle .fw')], ps = [...document.querySelectorAll('#contact .pill')];
-  const n = ws.length + ps.length, x = p * (n + 1);
-  ws.forEach((w, i) => w.style.setProperty('--f', clamp(x - i, 0, 1).toFixed(3)));
-  ps.forEach((el, i) => { const v = clamp(x - ws.length - i, 0, 1); el.style.setProperty('--f', v.toFixed(3)); el.classList.toggle('lit', v > .55); });
-}
-$('#footName').textContent = NAME + ' · ' + YR;
-
-/* ---------- smooth scroll ---------- */
-const hasG = true;
-gsap.registerPlugin(ScrollTrigger);
-let lenis = null;
-if (!reduce){
-  lenis = new Lenis({lerp: 0.1, smoothWheel: true});
-  if (hasG){ lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
-}
-const scrollToY = y => lenis ? lenis.scrollTo(y, {duration: 1.2}) : scrollTo({top: y, behavior: reduce ? 'auto' : 'smooth'});
-const sectionY = id => { const el = document.getElementById(id); const st = hasG && ScrollTrigger.getAll().find(t => t.trigger === el && t.pin); return st ? st.start : el.getBoundingClientRect().top + scrollY; };
-document.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => scrollToY(b.dataset.to === 'top' ? 0 : sectionY(b.dataset.to))));
-
-/* ---------- hero: ink-spotlight cursor, ink splash intro, scroll flood ---------- */
-const hero = $('#top'), inkL = $('#hInk');
-const canPath = window.CSS && CSS.supports('clip-path', 'path("M0 0L1 1Z")');
-const touch = matchMedia('(hover: none)').matches;
-const B = {x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2, r: reduce ? 1 : 0, tr: 0, hover: false, intro: !reduce, sp: 0, vx: 0, vy: 0};
-const trail = [0, 1, 2].map(() => ({x: B.x, y: B.y}));
-let splash = [], hT = 0, heroP = 0;
-const R0 = () => clamp(Math.min(innerWidth, innerHeight) * 0.17, 80, 170);
-const diag = () => Math.hypot(innerWidth, innerHeight);
-hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); B.tx = e.clientX - r.left; B.ty = e.clientY - r.top; B.hover = true; });
-hero.addEventListener('pointerleave', () => { B.hover = false; });
-const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-function blob(cx, cy, R, vx, vy, t, seed){
-  if (R < 0.6) return '';
-  const n = 26, sp = Math.hypot(vx, vy), va = Math.atan2(vy, vx), st = Math.min(sp * 0.012, 0.5), pts = [];
-  for (let i = 0; i < n; i++){
-    const a = i / n * Math.PI * 2;
-    const w = 1 + .07 * Math.sin(3 * a + t * 1.6 + seed) + .045 * Math.sin(5 * a - t * 2.1 + seed * 2) + .03 * Math.sin(8 * a + t * 1.2 + seed);
-    const c = Math.cos(a - va), r = R * w * (1 + st * c * c * (c > 0 ? 1 : .55));
-    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  /* ---------- placeholder art: workshop shapes, shown until there are photos ---------- */
+  function art(i: number, k = 0): string {
+    const own = colors[i] ?? '#ffc62e', a = contrastColor(own, i + k), b = contrastColor(a, i + k + 1);
+    const bg = ['#eceefb', '#fff4d3', '#ffe9e4', '#e6f6f0'][(i + k) % 4];
+    const shapes = [
+      `<g style="mix-blend-mode:multiply"><circle cx="155" cy="160" r="92" fill="${own}"/><circle cx="245" cy="160" r="92" fill="${a}" style="mix-blend-mode:multiply"/><circle cx="200" cy="238" r="92" fill="${b}" style="mix-blend-mode:multiply"/></g>`,
+      `<rect x="70" y="80" width="112" height="112" fill="${own}" transform="rotate(-6 126 136)"/><rect x="214" y="66" width="112" height="112" fill="${a}" transform="rotate(5 270 122)"/><rect x="92" y="216" width="112" height="112" fill="${b}" transform="rotate(4 148 272)"/><rect x="226" y="208" width="112" height="112" fill="#ffc62e" transform="rotate(-4 282 264)"/>`,
+      `<path d="M40 330a160 160 0 0 1 320 0z" fill="${own}"/><path d="M95 330a105 105 0 0 1 210 0z" fill="${a}"/><path d="M148 330a52 52 0 0 1 104 0z" fill="${b}"/><circle cx="310" cy="92" r="36" fill="#ffc62e"/>`,
+      `<path d="M50 320C150 330 130 190 210 210s40 110 120-90" fill="none" stroke="${own}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 19"/><path d="m272 128 92-62-28 112-32-34z" fill="${a}"/><circle cx="92" cy="110" r="44" fill="${b}"/>`,
+    ];
+    return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${bg}"/>${shapes[(i + k) % shapes.length]}</svg>`;
   }
-  const m = mid(pts[0], pts[1]); let d = `M${m[0].toFixed(1)},${m[1].toFixed(1)}`;
-  for (let i = 1; i <= n; i++){ const p = pts[i % n], mm = mid(p, pts[(i + 1) % n]); d += `Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${mm[0].toFixed(1)},${mm[1].toFixed(1)}`; }
-  return d + 'Z';
-}
-function heroFrame(dt){
-  hT += dt;
-  const W = hero.clientWidth, H = hero.clientHeight;
-  if (touch && !B.intro){ B.tx = W / 2 + Math.sin(hT * .55) * W * .3; B.ty = H / 2 + Math.cos(hT * .8) * H * .22; }
-  const fl = clamp((heroP - .04) / .36, 0, 1), fe = fl * fl * (3 - 2 * fl);
-  const cx = B.tx, cy = B.ty;
-  const px = B.x, py = B.y;
-  B.x += (cx - B.x) * (reduce ? 1 : .14); B.y += (cy - B.y) * (reduce ? 1 : .14);
-  B.vx = B.vx * .7 + (B.x - px) * .3; B.vy = B.vy * .7 + (B.y - py) * .3;
-  if (!B.intro){
-    const base = (B.hover || touch || !hasMoved) ? R0() : 0;
-    B.tr = lerp(base, 0, fe);
-    B.r += (B.tr - B.r) * (reduce ? 1 : .1);
+  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? `<img src="${esc(src)}" alt="${esc(alt)}">` : art(i, k));
+  const logo = (p: Project, cls: string) => (p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc(`${p.client || p.title || 'Brand'} logo`)}"></span>` : '');
+
+  /* ---------- static content ---------- */
+  $$('[data-year]').forEach((el) => { el.textContent = YEAR; });
+  $('#sideName').innerHTML = NAME.split(' ').map(esc).join('<br> ');
+  $('#hName').textContent = NAME + (/s$/i.test(NAME) ? '’' : '’s');
+  $('#tagline').innerHTML = f(D.tagline, 'A short line about the year');
+  $('#heroSq').innerHTML = photo(D.portrait, 0, 0, NAME);
+  $('#digits').innerHTML = [...YEAR].map((c) => `<span>${esc(c)}</span>`).join('');
+  $('#months').innerHTML = MONTHS.map((m, i) => `<span><i style="background:${DOTS[i % 4]}"></i>${m}</span>`).join('');
+  const words = [...(D.marquee?.length ? D.marquee : ['Projects', 'Workshops', 'Talks', 'Teams', 'Ideas']), YEAR];
+  const mtrack = $('#mtrack');
+  mtrack.innerHTML = words.map((w) => `<span>${esc(w)}<i></i></span>`).join('').repeat(4);
+
+  const text = D.foreword?.text;
+  const letter = $('#letter');
+  letter.classList.toggle('ph', !text);
+  letter.innerHTML = (text || 'A short letter about the year: what it was about, what changed, who you worked with, and what you are proud of.')
+    .trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
+  $('#sig').innerHTML = f(D.foreword?.signature, 'Signature');
+  $('#sigName').textContent = `${NAME}, ${YEAR}`;
+  $('#foreSq').innerHTML = photo(D.foreword?.image, 1, 2, NAME) + (D.foreword?.image ? '' : '<span class="cap">Foreword photo</span>');
+
+  const numbers = (D.numbers?.length ? D.numbers : [{}, {}, {}, {}]).slice(0, 4);
+  $('#numsTitle').textContent = `${YEAR} in numbers`;
+  $('#venn').innerHTML = numbers.map((n) => {
+    const v = n.value || '00';
+    return `<div class="num" style="--len:${Math.max(3, v.length)}"><i></i><b class="${n.value ? '' : 'ph'}" data-v="${esc(n.value)}">${esc(v)}</b>${f(n.label, 'What it counts')}</div>`;
+  }).join('');
+
+  const C = D.closing || {};
+  const href = (v: string) => (/^https:\/\//.test(v) ? v : `https://${v.replace(/^https?:\/\//, '')}`);
+  const closeTitle = $('#closeTitle');
+  closeTitle.classList.toggle('ph', !C.title);
+  closeTitle.innerHTML = (C.title || 'A closing line, an invitation to get in touch').split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
+  const btn = (v: string | undefined, label: string, link: (v: string) => string, show = label) =>
+    (v ? `<a class="btn" href="${esc(link(v))}">${esc(show)}</a>` : `<span class="btn ph">${label}</span>`);
+  $('#contact').innerHTML = btn(C.email, 'Email', (v) => `mailto:${v}`, C.email) + btn(C.website, 'Website', href, C.website)
+    + btn(C.linkedin, 'LinkedIn', href) + btn(C.facebook, 'Facebook', href);
+  $('#footCopy').textContent = NAME;
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', minute: '2-digit' });
+  const tick = () => { $('#clock').textContent = time.format(new Date()); };
+  tick(); setInterval(tick, 5000);
+
+  /* ---------- smooth scroll ---------- */
+  const lenis = reduce ? null : new Lenis({ lerp: .1, smoothWheel: true });
+  if (lenis) {
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
   }
-  trail[0].x += (B.x - trail[0].x) * .3; trail[0].y += (B.y - trail[0].y) * .3;
-  for (let i = 1; i < trail.length; i++){ trail[i].x += (trail[i - 1].x - trail[i].x) * .25; trail[i].y += (trail[i - 1].y - trail[i].y) * .25; }
-  const speed = Math.hypot(B.vx, B.vy), drop = clamp(speed / 18, 0, 1) * (1 - fe);
-  if (canPath){
-    let d = blob(B.x, B.y, B.r, B.vx, B.vy, hT, 0);
-    for (let i = 1; i < trail.length; i++) d += blob(trail[i].x, trail[i].y, B.r * (.42 / i) * drop, 0, 0, hT, i * 1.7);
-    splash.forEach((s, i) => d += blob(s.x, s.y, s.r, 0, 0, hT, i));
-    inkL.style.clipPath = d ? `path("${d}")` : 'circle(0px at 0 0)';
-  } else inkL.style.clipPath = `circle(${B.r.toFixed(1)}px at ${B.x.toFixed(1)}px ${B.y.toFixed(1)}px)`;
-}
-let hasMoved = false;
-hero.addEventListener('pointermove', () => { hasMoved = true; }, {once: true});
-function heroIntro(){
-  const W = hero.clientWidth, H = hero.clientHeight;
-  B.x = B.tx = W / 2; B.y = B.ty = H / 2;
-  trail.forEach(t => { t.x = B.x; t.y = B.y; });
-  if (!hasG || reduce){ B.intro = false; return; }
-  B.r = diag() * 1.1;
-  splash = Array.from({length: 10}, (_, i) => ({x: W / 2, y: H / 2, r: 0, a: i / 10 * Math.PI * 2 + Math.random() * .5}));
-  const tl = gsap.timeline({onComplete: () => { B.intro = false; splash = []; }});
-  document.querySelectorAll('.hl').forEach(layer => {
-    tl.from(layer.querySelectorAll('.hline .c'), {yPercent: 115, duration: 1.2, ease: 'power4.out', stagger: .045}, .15);
-    tl.from(layer.querySelector('.pimg'), {yPercent: 100, duration: 1.3, ease: 'power4.out'}, .05);
-  });
-  tl.to(B, {r: R0(), duration: 1.25, ease: 'expo.inOut'}, 1.05);
-  splash.forEach((s, i) => {
-    const dist = Math.min(W, H) * (.3 + Math.random() * .22);
-    tl.to(s, {x: W / 2 + Math.cos(s.a) * dist, y: H / 2 + Math.sin(s.a) * dist, r: 14 + Math.random() * 40, duration: .8, ease: 'expo.out'}, 1.6)
-      .to(s, {r: 0, duration: .6, ease: 'power2.in'}, 2.1 + i * .03);
-  });
-  tl.from('#hfoot', {opacity: 0, y: 20, duration: .8}, 1.6);
-}
-function renderHero(p){
-  heroP = p;
-  const W = hero.clientWidth, H = hero.clientHeight;
-  const io = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, so = t => t * t * (3 - 2 * t);
-  /* 1. the name slides apart */
-  const e = io(clamp(p / .55, 0, 1));
-  document.querySelectorAll('.hline.a .w').forEach(el => el.style.transform = `translateX(calc(${(-e).toFixed(4)} * (40vw + 70%))) skewX(${(e * 10).toFixed(2)}deg)`);
-  document.querySelectorAll('.hline.b .w').forEach(el => el.style.transform = `translateX(calc(${e.toFixed(4)} * (40vw + 70%))) skewX(${(-e * 10).toFixed(2)}deg)`);
-  /* 2. the portrait hides: its window closes upward, no zoom */
-  const he = io(clamp((p - .08) / .4, 0, 1));
-  const pw = clamp(innerWidth * .21, 170, 330), ph = pw * 4 / 3;
-  const top = (H - ph) / 2, side = ((W - pw) / 2).toFixed(1), bot = (top + ph * he).toFixed(1), rr = (pw / 2).toFixed(1);
-  document.querySelectorAll('.hport').forEach(el => {
-    el.style.clipPath = he >= 1 ? 'inset(50% 50%)' : `inset(${top.toFixed(1)}px ${side}px ${bot}px ${side}px round ${rr}px ${rr}px 20px 20px)`;
-    el.firstChild.style.transform = `translateY(${(-he * 8).toFixed(2)}%)`;
-  });
-  /* 3. what's left blurs out to a blank page */
-  const vo = so(clamp((p - .26) / .22, 0, 1)); $('#hveil').style.opacity = vo.toFixed(3); $('#hveil').style.visibility = vo > 0 ? 'visible' : 'hidden';
-  $('#hblank').style.opacity = so(clamp((p - .44) / .16, 0, 1)).toFixed(3);
-  /* 4. 2026 comes into focus */
-  const bg = so(clamp((p - .46) / .4, 0, 1));
-  const big = $('#hbig');
-  big.style.opacity = clamp(bg * 1.6, 0, 1).toFixed(3);
-  big.style.filter = bg >= 1 ? 'none' : `blur(${((1 - bg) * 28).toFixed(1)}px)`;
-  big.style.transform = `translate(-50%,-50%) scale(${lerp(1.08, 1, bg).toFixed(4)})`;
-  $('#hfoot').style.opacity = clamp(1 - p * 5, 0, 1).toFixed(3);
-  const ep = so(clamp((p - .72) / .26, 0, 1));
-  const he2 = $('#hend'); he2.style.opacity = ep.toFixed(3); he2.style.setProperty('--rp', ep.toFixed(4));
-  hooks.onHero && hooks.onHero(p);
-  navColour();
-}
-
-/* ---------- marquee driven by scroll velocity ---------- */
-let mX = 0, mVel = 0, lastY = scrollY;
-function marqFrame(){
-  const v = lenis ? lenis.velocity : (scrollY - lastY); lastY = scrollY;
-  mVel += (v - mVel) * .1;
-  mX -= (reduce ? 0 : 1.1) + Math.abs(mVel) * .5;
-  const loopW = mtrack.scrollWidth / 4; if (loopW && -mX > loopW) mX += loopW;
-  mtrack.style.transform = `translateX(${mX.toFixed(1)}px) skewX(${clamp(-mVel * .5, -14, 14).toFixed(2)}deg)`;
-  const loop2 = mtrack2.scrollWidth / 6; let x2 = (-mX * .7) % (loop2 || 1) - loop2;
-  mtrack2.style.transform = `translateX(${x2.toFixed(1)}px)`;
-}
-
-/* ---------- custom cursor ---------- */
-const cur = $('#cur'), curR = $('#curR');
-let kx = -100, ky = -100, rx = -100, ry = -100;
-addEventListener('pointermove', e => { kx = e.clientX; ky = e.clientY; });
-document.addEventListener('pointerover', e => {
-  const t = e.target.closest('a,button,[data-cursor]');
-  curR.classList.toggle('big', !!t && !!t.dataset.cursor);
-  curR.textContent = t && t.dataset.cursor ? t.dataset.cursor : '';
-  curR.classList.toggle('hide', !!e.target.closest('.hero') || !!e.target.closest('#modal') || !!e.target.closest('#ed'));
-});
-function curFrame(){
-  rx += (kx - rx) * .16; ry += (ky - ry) * .16;
-  cur.style.transform = `translate(${kx}px,${ky}px)`;
-  curR.style.transform = `translate(${rx.toFixed(1)}px,${ry.toFixed(1)}px)`;
-}
-
-/* ---------- foreword: words light up as you read ---------- */
-const words = [...L.querySelectorAll('.wd')];
-function renderLetter(p){ if (L.classList.contains('ph')) return; const n = Math.round(p * words.length * 1.15); words.forEach((w, i) => w.style.opacity = i < n ? 1 : .14); }
-
-/* ---------- works wheel: ring that opens into a 3D drum ---------- */
-const wwrap = $('#wwrap');
-wwrap.innerHTML = P.map((p, i) => `<div class="wcard" data-cursor="View" tabindex="0" role="button" aria-label="Open project ${i + 1}" data-i="${i}"><div class="face">${coverHTML(i)}</div><span class="view">Open</span></div>`).join('');
-const wcards = [...wwrap.children];
-$('#windex').innerHTML = P.map((p, i) => `<li><button data-w="${i}"><span class="t ${p.title ? '' : 'ph'}">${esc(p.title || 'Project ' + (i + 1))}</span><span class="k">${two(i)}</span></button></li>`).join('');
-const STEP = 36;
-$('#wCount').textContent = String(N).padStart(2, '0');
-$('#wbar').innerHTML = P.map(() => '<i></i>').join('');
-$('#wmonths').innerHTML = MON.map(m => `<i>${m[0]}</i>`).join('');
-const monthIndex = (m) => { if (!m) return -1; const k = MON.findIndex(x => String(m).toLowerCase().startsWith(x.toLowerCase())); return k; };
-let wg = {}, turn = 0, target = 0, frontI = -1, wheelST = null;
-function sizeWheel(){
-  const W = innerWidth, H = innerHeight;
-  let cardH = H * 0.4, cardW = cardH * 1.45;
-  const maxW = W * (W < 760 ? 0.8 : 0.36);
-  if (cardW > maxW){ cardW = maxW; cardH = cardW / 1.45; }
-  const ringR = Math.min(H * 0.31, W * 0.34);
-  const ringScale = clamp((2 * Math.PI * ringR / N) / cardW * 0.7, 0.16, 0.34);
-  wg = {cardW, cardH, drumR: cardH * 2.3, ringR, ringScale, bow: cardH * 1.6};
-  $('#wstage').style.perspective = (cardH * 2.8) + 'px';
-  wcards.forEach(c => { c.style.width = cardW + 'px'; c.style.height = cardH + 'px'; c.style.marginLeft = -cardW / 2 + 'px'; c.style.marginTop = -cardH / 2 + 'px'; });
-}
-function renderWheel(){
-  const {drumR, ringR, ringScale, bow} = wg;
-  const m = clamp(turn, 0, 1), em = m * m * (3 - 2 * m);
-  const pos = Math.max(0, turn - 1);
-  wwrap.style.transform = `translateZ(${(-em * drumR).toFixed(1)}px)`;
-  wcards.forEach((c, i) => {
-    const d = i - pos, dd = d * STEP, rad = dd * Math.PI / 180;
-    const ringDeg = i * (360 / N) - turn * 30;
-    const bx = -bow * (1 - Math.cos(rad));
-    c.style.transform = `translateX(${(em * bx).toFixed(1)}px) rotateZ(${((1 - em) * ringDeg).toFixed(2)}deg) translateY(${(-(1 - em) * ringR).toFixed(1)}px) rotateX(${(-em * dd).toFixed(2)}deg) translateZ(${(em * drumR).toFixed(1)}px)`;
-    c.firstChild.style.transform = `scale(${lerp(ringScale, 1, em).toFixed(3)})`;
-    c.style.opacity = em > 0.5 && Math.abs(d) > 2.2 ? 0 : 1;
-    c.style.zIndex = 100 - Math.round(Math.abs(d) * 2);
-    c.classList.toggle('front', em > 0.9 && Math.abs(d) < 0.5);
-  });
-  $('#wlabel').style.opacity = (1 - em * 1.6).toFixed(3);
-  const wf = $('#wfront'); wf.style.opacity = clamp((em - 0.6) * 2.5, 0, 1).toFixed(3);
-  $('#whint').style.opacity = (0.5 * clamp((em - 0.6) * 2.5, 0, 1)).toFixed(3);
-  const fi = clamp(Math.round(pos), 0, N - 1);
-  if (fi !== frontI){
-    frontI = fi; const p = P[fi] || {};
-    wf.innerHTML = `<div class="n">${two(fi)} / ${two(N - 1)}</div><h3 class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</h3><p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(' · ')) : '<span class="ph">Client · Month</span>'}</p>`;
-    document.querySelectorAll('#windex button').forEach((b, i) => b.classList.toggle('on', i === fi));
-    $('#wnum').textContent = two(fi);
-    const mi = monthIndex(p.month);
-    document.querySelectorAll('#wmonths i').forEach((el, k) => el.classList.toggle('on', k === mi));
-    hooks.onFront && hooks.onFront(fi, p.color || null);
+  const scrollToY = (y: number) => { if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else scrollTo({ top: y }); };
+  const IDS = ['top', 'fore', 'works', 'nums', 'close'];
+  let stops: number[] = [];
+  const barH = () => (narrow() ? $('#side').offsetHeight : 0);
+  function measure() {
+    stops = IDS.map((id) => {
+      if (id === 'top') return 0;
+      const el = document.getElementById(id) as HTMLElement;
+      const pin = ScrollTrigger.getAll().find((t) => t.trigger === el && t.pin);
+      return Math.max(0, pin ? pin.start : el.getBoundingClientRect().top + scrollY - barH());
+    });
   }
-  document.querySelectorAll('#wbar i').forEach((el, k) => el.style.setProperty('--f', clamp(pos - k + 1, 0, 1).toFixed(3)));
-}
-function wheelLoop(){
-  const gap = target - turn;
-  turn = Math.abs(gap) < 0.0005 ? target : turn + gap * (reduce ? 1 : 0.12);
-  renderWheel();
-  requestAnimationFrame(wheelLoop);
-}
-const wheelY = i => wheelST ? wheelST.start + (wheelST.end - wheelST.start) * ((i + 1) / N) : 0;
-document.querySelectorAll('#windex button').forEach(b => b.addEventListener('click', () => scrollToY(wheelY(+b.dataset.w))));
-wcards.forEach(c => {
-  const go = () => { const i = +c.dataset.i; if (c.classList.contains('front')) openFolder(i); else scrollToY(wheelY(i)); };
-  c.addEventListener('click', go);
-  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
-});
+  $$('[data-to]').forEach((b) => b.addEventListener('click', () => {
+    measure();
+    scrollToY(stops[IDS.indexOf(b.dataset.to as string)]);
+  }));
 
-/* ---------- numbers count up ---------- */
-function countUp(){
-  document.querySelectorAll('.ngrid .v').forEach(el => {
-    const raw = el.dataset.v, m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
-    if (!m || !hasG || reduce) return;
-    const n = parseFloat(m[2].replace(/,/g, '')), o = {v: 0};
-    gsap.to(o, {v: n, duration: 1.6, ease: 'power3.out', onUpdate: () => el.textContent = m[1] + Math.round(o.v).toLocaleString() + m[3]});
-  });
-}
-
-/* ---------- frosted folder ---------- */
-const modal = $('#modal'), folder = $('#folder'), fcover = $('#fcover'), prints = $('#prints'), clip = $('#clip');
-let openI = -1, ftl = null, lastFocus = null;
-function fillFolder(i){
-  const p = P[i] || {};
-  const bg = p.cover || (p.images || [])[0];
-  $('#mbg').innerHTML = bg ? `<img src="${esc(bg)}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
-  fcover.innerHTML = `<div class="lbl">${logoHTML(p, 'sm')}<b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
-  prints.innerHTML = [0, 1, 2].map(k => `<div class="print">${coverHTML(i, k, false)}<small>${(p.images || [])[k] ? '' : 'Photo ' + (k + 1)}</small></div>`).join('');
-  $('#sheet').innerHTML = `<div class="n">Project ${two(i)}</div><div class="st">${f(p.title, 'Project title', 'h3')}${logoHTML(p, 'md')}</div><dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
-  const h = $('#sheet h3'); if (h) h.id = 'mTitle';
-}
-/* print poses: fanned out, middle on top; the hovered one comes forward */
-let printsReady = false, frontK = 1;
-const pose = (k, wide, lead) => {
-  const x = (k - 1) * (wide ? 36 : 26);
-  if (lead === k) return {xPercent: x * 1.1, yPercent: -10, rotate: (k - 1) * 3, scale: 1.07, z: 90};
-  return {xPercent: x, yPercent: k === 1 ? -6 : 4, rotate: (k - 1) * 9, scale: lead == null ? 1 : .97, z: k === 1 ? 30 : 0};
-};
-function bringForward(lead){
-  if (!printsReady || lead === frontK) return;
-  frontK = lead;
-  const pr = [...prints.children], wide = innerWidth > 760;
-  pr.forEach((el, k) => {
-    el.classList.toggle('lead', k === lead && lead !== -1);
-    const o = pose(k, wide, lead === -1 ? null : lead);
-    if (reduce) gsap.set(el, o); else gsap.to(el, {...o, duration: .55, ease: 'power3.out', overwrite: 'auto'});
-  });
-}
-prints.addEventListener('pointerover', e => { const el = e.target.closest('.print'); if (el) bringForward([...prints.children].indexOf(el)); });
-prints.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') bringForward(-1); });
-
-function openFolder(i){
-  openI = (i + N) % N; lastFocus = document.activeElement;
-  fillFolder(openI);
-  modal.hidden = false; lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden';
-  const pr = [...prints.children], wide = innerWidth > 760;
-  printsReady = false; frontK = -1;
-  if (!hasG || reduce){ clip.style.opacity = 0; fcover.style.transform = 'rotateY(-170deg)'; pr.forEach((el, k) => gsap.set(el, pose(k, wide, null))); printsReady = true; $('#mClose').focus(); return; }
-  ftl && ftl.kill();
-  gsap.set(clip, {y: 0, opacity: 1}); gsap.set(fcover, {rotateY: 0}); gsap.set(pr, {x: 0, y: 0, z: 0, rotate: (k) => (k - 1) * 2, scale: .94});
-  gsap.set(folder, {y: 40, opacity: 0, rotateX: 10}); gsap.set('#sheet', {opacity: 0, x: 30}); gsap.set('#mbg', {opacity: 0});
-  ftl = gsap.timeline({onComplete: () => { printsReady = true; }})
-    .to('#mbg', {opacity: 1, duration: .5, ease: 'power1.out'})
-    .to(folder, {y: 0, opacity: 1, rotateX: 0, duration: .7, ease: 'power3.out'}, '<.05')
-    .to(clip, {y: -70, opacity: 0, rotate: -8, duration: .45, ease: 'power2.in'}, '+=.1')
-    .to(fcover, {rotateY: -168, duration: 1.0, ease: 'power3.inOut'}, '-=.1')
-    .to(pr, {xPercent: k => pose(k, wide, null).xPercent, yPercent: k => pose(k, wide, null).yPercent, rotate: k => pose(k, wide, null).rotate, z: k => pose(k, wide, null).z, scale: 1, duration: .9, ease: 'back.out(1.3)', stagger: .07}, '-=.55')
-    .to('#sheet', {opacity: 1, x: 0, duration: .7, ease: 'power3.out'}, '-=.7');
-  $('#mClose').focus({preventScroll: true});
-}
-function closeFolder(){
-  const done = () => { modal.hidden = true; document.documentElement.style.overflow = ''; lenis && lenis.start(); lastFocus && lastFocus.focus({preventScroll: true}); };
-  if (!hasG || reduce) return done();
-  ftl && ftl.kill();
-  ftl = gsap.timeline({onComplete: done}).to(['#sheet', folder], {opacity: 0, y: 20, duration: .3, ease: 'power2.in'}).to('#mbg', {opacity: 0, duration: .3}, '<.1');
-}
-$('#mClose').addEventListener('click', closeFolder);
-$('#mPrev').addEventListener('click', () => openFolder(openI - 1));
-$('#mNext').addEventListener('click', () => openFolder(openI + 1));
-addEventListener('keydown', e => { if (modal.hidden) return; if (e.key === 'Escape') closeFolder(); if (e.key === 'ArrowRight') openFolder(openI + 1); if (e.key === 'ArrowLeft') openFolder(openI - 1); });
-$('#stagef').addEventListener('pointermove', e => {
-  if (reduce) return;
-  const r = $('#stagef').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  folder.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 16).toFixed(2)}deg)`;
-  folder.querySelectorAll('.glass').forEach(g => { g.style.setProperty('--sx', (x * 100) + '%'); g.style.setProperty('--sy', (y * 100) + '%'); });
-});
-$('#stagef').addEventListener('pointerleave', () => { folder.style.transform = ''; });
-
-/* nav colour follows the section under it */
-const nav = document.querySelector('.nav'), darkSecs = [...document.querySelectorAll('[data-nav=dark]')];
-const blendSecs = [...document.querySelectorAll('[data-nav=blend]')];
-const under = list => list.some(sec => { const r = sec.getBoundingClientRect(); return r.top <= 30 && r.bottom >= 30; });
-function navColour(){ nav.classList.toggle('dark', under(darkSecs)); nav.classList.toggle('blend', under(blendSecs)); }
-navColour();
-addEventListener('scroll', navColour, {passive: true});
-
-/* ---------- wire up ---------- */
-function layout(){ sizeWheel(); }
-layout();
-if (hasG){
-  ScrollTrigger.create({trigger: '#top', start: 'top top', end: () => '+=' + innerHeight * 2, pin: true, scrub: true, onUpdate: s => renderHero(s.progress)});
-  ScrollTrigger.create({trigger: '#letter', start: 'top 80%', end: 'bottom 45%', scrub: true, onUpdate: s => renderLetter(s.progress)});
-  wheelST = ScrollTrigger.create({trigger: '#works', start: 'top top', end: () => '+=' + innerHeight * (N * 0.6 + 0.8), pin: true, onUpdate: s => { target = s.progress * N; }});
-  ScrollTrigger.create({trigger: '#ngrid', start: 'top 80%', once: true, onEnter: countUp});
-  ScrollTrigger.create({trigger: '#close', start: 'top 80%', end: () => 'bottom bottom', scrub: true, onUpdate: s => renderClose(s.progress)});
-  if (!reduce){
-    gsap.fromTo('#arch > :first-child', {yPercent: -6, scale: 1.18}, {yPercent: 6, scale: 1.18, ease: 'none', scrollTrigger: {trigger: '#arch', start: 'top bottom', end: 'bottom top', scrub: true}});
-    gsap.from('.fore .kick, .sig', {opacity: 0, y: 30, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: {trigger: '#fore', start: 'top 70%'}});
-    gsap.from('.ngrid > div', {opacity: 0, y: 60, duration: 1, ease: 'power3.out', stagger: .1, scrollTrigger: {trigger: '#ngrid', start: 'top 85%'}});
-    gsap.from('#bigname', {xPercent: -12, ease: 'none', scrollTrigger: {trigger: '#bigname', start: 'top bottom', end: 'bottom top', scrub: true}});
+  /* ---------- the paper plane flies down the side panel as you read ---------- */
+  const plane = $<SVGElement>('#plane'), flight = $('#flight');
+  const links = $$('#flight button');
+  let flown = 0, lean = 0;
+  function planeFrame() {
+    if (!stops.length) return;
+    const max = document.documentElement.scrollHeight - innerHeight, y = scrollY;
+    let i = 0;
+    while (i < stops.length - 1 && y >= Math.min(stops[i + 1], max) - 2) i++;
+    const end = i < stops.length - 1 ? Math.min(stops[i + 1], max) : max;
+    const goal = Math.min(IDS.length - 1, i + (i < IDS.length - 1 && end > stops[i] ? clamp((y - stops[i]) / (end - stops[i])) : 0));
+    const step = (goal - flown) * (reduce ? 1 : .12);
+    flown += step;
+    lean += (clamp(step * 500, -38, 38) - lean) * .12;
+    links.forEach((b, k) => { const on = k === Math.round(goal); if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); } });
+    if (narrow()) {
+      const x = flown / (IDS.length - 1);
+      flight.style.setProperty('--flown', x.toFixed(4));
+      plane.style.transform = `translateX(${(x * (flight.clientWidth - 24)).toFixed(1)}px) rotate(${(42 - lean * .5).toFixed(1)}deg)`;
+    } else {
+      const k = Math.min(Math.floor(flown), links.length - 2), mid = (b: HTMLElement) => b.offsetTop + b.offsetHeight / 2;
+      const py = lerp(mid(links[k]), mid(links[k + 1]), flown - k);
+      flight.style.setProperty('--flown', (py / flight.offsetHeight).toFixed(4));
+      plane.style.transform = `translate(${(Math.sin(flown * Math.PI * 2) * 5).toFixed(1)}px,${(py - 13).toFixed(1)}px) rotate(${(42 + Math.min(90, Math.abs(lean) * 2.4) * Math.sign(lean)).toFixed(1)}deg)`;
+    }
   }
-} else {
-  renderLetter(1); renderClose(1);
-}
-renderHero(0); renderWheel(); wheelLoop();
-let lastT = performance.now();
-function frame(now){ const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; heroFrame(dt); marqFrame(); curFrame(); requestAnimationFrame(frame); }
-requestAnimationFrame(frame);
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); hasG && ScrollTrigger.refresh(); renderHero(heroP); }, 150); });
-return {scrollToY, intro: heroIntro, lenis, projects: P, name: NAME, year: YR};
+
+  /* ---------- hero: circles burst out of the photo and the year bounces in ---------- */
+  const hero = $('#top'), pic = $('#heroPic');
+  const back = gsap.parseEase('back.out(2.2)'), inOut = gsap.parseEase('power2.inOut');
+  const wipes = $$('#wipes .wipe'), digits = $$('#digits span'), months = $$('#months span');
+  const centre = { x: 0, y: 0, r: 0 };
+  function measureHero() {
+    const h = hero.getBoundingClientRect(), r = pic.getBoundingClientRect();
+    centre.x = r.left - h.left + r.width / 2; centre.y = r.top - h.top + r.height / 2;
+    centre.r = Math.hypot(Math.max(centre.x, h.width - centre.x), Math.max(centre.y, h.height - centre.y)) + 10;
+  }
+  function renderHero(p: number) {
+    wipes.forEach((w, i) => {
+      const t = inOut(clamp((p - .04 - i * .11) / .36));
+      w.style.visibility = t > 0 ? 'visible' : 'hidden';
+      w.style.clipPath = `circle(${(t * centre.r).toFixed(1)}px at ${centre.x.toFixed(1)}px ${centre.y.toFixed(1)}px)`;
+    });
+    digits.forEach((d, i) => {
+      const t = clamp((p - .4 - i * .07) / .24), e = back(t);
+      d.style.opacity = t > 0 ? '1' : '0';
+      d.style.transform = `translateY(${((1 - e) * 90).toFixed(2)}%) rotate(${((1 - e) * (i % 2 ? 28 : -28)).toFixed(2)}deg)`;
+    });
+    months.forEach((m, i) => { m.style.transform = `scale(${Math.max(0, back(clamp((p - .6 - i * .018) / .14))).toFixed(3)})`; });
+  }
+  if (!reduce) {
+    const circles = $$('.hero .vc');
+    const move = circles.map((c) => [gsap.quickTo(c, 'x', { duration: .9, ease: 'power3.out' }), gsap.quickTo(c, 'y', { duration: .9, ease: 'power3.out' })]);
+    hero.addEventListener('pointermove', (e) => {
+      const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5;
+      move.forEach(([x, y], i) => { const k = [70, -90, 50][i]; x(dx * k); y(dy * k); });
+    });
+  }
+  /** The page opens as a full indigo sheet that folds back into the side panel. */
+  function intro() {
+    if (reduce || scrollY > 40) return;
+    const side = $('#side');
+    const from = narrow() ? { height: '100svh' } : { width: '100vw' };
+    gsap.timeline({ onComplete: measure })
+      .from(side, { ...from, duration: .95, ease: 'expo.inOut', delay: .15, clearProps: 'width,height' })
+      .from('.hero .vc', { scale: 0, duration: 1.1, ease: 'elastic.out(1,.6)', stagger: .09, clearProps: 'scale' }, .7)
+      .from('#heroSq', { scale: 0, rotate: -24, duration: .8, ease: 'back.out(1.7)', clearProps: 'transform' }, .8)
+      .from('.hero-copy > *', { y: 50, opacity: 0, duration: .7, ease: 'back.out(1.6)', stagger: .1, clearProps: 'transform,opacity' }, .85);
+  }
+
+  /* ---------- word band, pushed along by scrolling ---------- */
+  let mx = 0, vel = 0;
+  function marqueeFrame(dt: number) {
+    vel += ((lenis ? lenis.velocity : 0) - vel) * .1;
+    mx -= (70 + Math.abs(vel) * 28) * dt;
+    const loop = mtrack.scrollWidth / 4;
+    if (loop && -mx > loop) mx += loop;
+    mtrack.style.transform = `translateX(${mx.toFixed(1)}px)`;
+  }
+
+  /* ---------- works: photos scattered on the wall gather into a deck you flick through ---------- */
+  const works = $('#works'), deck = $('#deck'), paintA = $('#paintA'), paintB = $('#paintB');
+  deck.innerHTML = P.map((p, i) => `<article class="card" data-i="${i}"><div class="card-pic">${photo(p.cover || p.images?.[0], i)}${logo(p, 'on-card')}</div>
+    <div class="card-txt"><div>${f(p.title, 'Project title', 'h3')}<p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(', ')) : '<span class="ph">Client, month</span>'}</p></div><button class="btn sm" aria-label="Open ${esc(p.title || `project ${i + 1}`)}">Open</button></div></article>`).join('');
+  const cards = $$('#deck .card');
+  $('#windex').innerHTML = P.map((p, i) => `<li><button data-w="${i}" class="${p.title ? '' : 'ph'}">${esc(p.title || `Project ${i + 1}`)}</button></li>`).join('');
+  const index = $$('#windex button');
+  $('#wmonths').innerHTML = MONTHS.map((m) => `<li>${m}</li>`).join('');
+  const monthEls = $$('#wmonths li');
+  const monthOf = (m?: string) => (m ? MONTHS.findIndex((x) => m.trim().toLowerCase().startsWith(x.toLowerCase())) : -1);
+  const seeded = (i: number, k: number) => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) - .5; };
+  let spots: { x: number; y: number; r: number; s: number }[] = [];
+  let worksST: ScrollTrigger | null = null, turn = 0, target = 0, front = -2, drawn = -1, W = 0, H = 0;
+
+  function measureWorks() {
+    W = works.clientWidth; H = works.clientHeight;
+    const cw = Math.min(narrow() ? W * .78 : W * .42, (H - (narrow() ? 250 : 190)) / 1.24, 560);
+    works.style.setProperty('--cw', `${cw.toFixed(0)}px`);
+    // loose grid for the scattered wall
+    const cols = Math.min(N, narrow() ? (N > 4 ? 3 : 2) : Math.max(3, Math.ceil(N / 2))), rows = Math.ceil(N / cols);
+    const top = narrow() ? 130 : 150, gx = (W * .94) / cols, gy = (H - top - 20) / rows;
+    const s = Math.min(gx / (cw * 1.12), gy / (cw * 1.24 * 1.1), .8);
+    spots = P.map((_, i) => {
+      const row = Math.floor(i / cols), inRow = row === rows - 1 ? N - cols * (rows - 1) : cols, col = i % cols;
+      return { x: (col - (inRow - 1) / 2) * gx + seeded(i, 1) * gx * .12, y: top + gy * (row + .5) - H / 2 - 24 + seeded(i, 2) * gy * .08, r: seeded(i, 3) * 20, s };
+    });
+    drawn = -1;
+  }
+  function renderWorks() {
+    if (drawn === turn) return;
+    drawn = turn;
+    const gather = inOut(clamp(turn / .9));
+    // each card rests for a moment before the next flick
+    const raw = clamp(turn - 1, 0, N - 1), k = Math.min(Math.floor(raw), Math.max(0, N - 2));
+    const flick = smooth(clamp((raw - k - .22) / .56)), pos = k + flick;
+    cards.forEach((c, i) => {
+      const d = i - pos, o = spots[i];
+      let x: number, y: number, r: number, s = 1;
+      if (d < 0) { const t = -d; x = -t * (W * .5 + c.offsetWidth * .8); y = -Math.sin(Math.min(t, 1) * Math.PI * .5) * 90; r = -t * 26; }
+      else { const t = Math.min(d, 3); x = t * (narrow() ? 8 : 20); y = -t * 12; r = Math.min(d, 1) * (i % 2 ? 5 : -5) + Math.max(0, t - 1) * (i % 2 ? 1.5 : -1.5); s = 1 - t * .035; }
+      x = lerp(o.x, x, gather); y = lerp(o.y, y, gather); r = lerp(o.r, r, gather); s = lerp(o.s, s, gather);
+      c.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+      c.style.zIndex = String(N - i);
+      c.style.visibility = gather === 1 && (d < -1 || d > 4) ? 'hidden' : 'visible';
+    });
+    // the background changes colour as a circle growing from behind the deck
+    const wall = gather < 1, t = wall ? gather : flick;
+    const from = wall ? '#ffffff' : colors[k], to = wall ? colors[0] : colors[Math.min(k + 1, N - 1)];
+    paintA.style.background = from; paintB.style.background = to;
+    paintB.style.clipPath = `circle(${(t * Math.hypot(W, H) * .56).toFixed(1)}px at 50% 50%)`;
+    works.style.setProperty('--on', wall ? (t > .8 ? textOn(to) : '#3c42b9') : textOn(t > .8 ? to : from));
+    const now = gather > .9 ? Math.round(pos) : -1;
+    if (now !== front) {
+      front = now;
+      works.classList.toggle('dealt', now >= 0);
+      cards.forEach((c, i) => { c.classList.toggle('front', i === now); });
+      index.forEach((b, i) => b.classList.toggle('on', i === now));
+      const m = now >= 0 ? monthOf(P[now].month) : -1;
+      monthEls.forEach((el, i) => el.classList.toggle('on', i === m));
+    }
+  }
+  const cardY = (i: number) => (worksST ? worksST.start + (worksST.end - worksST.start) * ((i + 1) / N) : 0);
+  index.forEach((b, i) => b.addEventListener('click', () => scrollToY(cardY(i))));
+  cards.forEach((c, i) => {
+    c.addEventListener('click', () => { if (reduce || i === front) openFolder(i); else scrollToY(cardY(i)); });
+    c.addEventListener('focusin', (e) => { if (!reduce && i !== front && (e.target as HTMLElement).matches(':focus-visible')) scrollToY(cardY(i)); });
+  });
+
+  /* ---------- project folder ---------- */
+  const modal = $('#modal'), folder = $('#folder'), fcover = $('#fcover'), prints = $('#prints'), sheet = $('#sheet'), mbg = $('#mbg'), mpaint = $('#mpaint');
+  let openI = 0, tl: gsap.core.Timeline | null = null, lastFocus: HTMLElement | null = null, fanned = false, lead = -1;
+  function fill(i: number) {
+    const p = P[i], folderColor = contrastColor(colors[i], i);
+    folder.style.setProperty('--fc', folderColor);
+    folder.style.setProperty('--fon', textOn(folderColor));
+    fcover.innerHTML = `<div>${f(p.title, 'Project title', 'b')}<small>${esc(NAME)}, ${esc(YEAR)}</small></div>`;
+    prints.innerHTML = [0, 1, 2].map((k) => `<div class="print"><div>${photo(p.images?.[k], i, k + 1)}</div><small>${p.images?.[k] ? '' : `Photo ${k + 1}`}</small></div>`).join('');
+    sheet.innerHTML = `<div class="st">${f(p.title, 'Project title', 'h3')}${logo(p, 'in-sheet')}</div>
+      <dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>
+      ${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p', 'story')}
+      <div class="imp"><b class="${p.number ? '' : 'ph'}">${esc(p.number || '00')}</b>${f(p.numberLabel, 'One number that shows the impact')}</div>`;
+    (sheet.querySelector('h3') as HTMLElement).id = 'mTitle';
+  }
+  /** Photos fan out with the middle one on top; the one you point at comes forward. */
+  const pose = (k: number, ahead: number) => {
+    const x = (k - 1) * (innerWidth > 760 ? 46 : 32);
+    return ahead === k
+      ? { xPercent: x * 1.1, yPercent: -10, rotate: (k - 1) * 3, scale: 1.1, zIndex: 5 }
+      : { xPercent: x, yPercent: k === 1 ? -6 : 4, rotate: (k - 1) * 9, scale: 1, zIndex: k === 1 ? 2 : 1 };
+  };
+  function bringForward(k: number) {
+    if (!fanned || k === lead) return;
+    lead = k;
+    [...prints.children].forEach((el, j) => {
+      const { zIndex, ...to } = pose(j, k);
+      gsap.set(el, { zIndex });
+      if (reduce) gsap.set(el, to); else gsap.to(el, { ...to, duration: .5, ease: 'back.out(1.8)', overwrite: 'auto' });
+    });
+  }
+  prints.addEventListener('pointerover', (e) => { const el = (e.target as HTMLElement).closest('.print'); if (el) bringForward([...prints.children].indexOf(el)); });
+  prints.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') bringForward(-1); });
+
+  let origin = '50% 50%';
+  function openFolder(i: number, at?: Element) {
+    const first = modal.hidden;
+    const previous = colors[openI];
+    openI = (i + N) % N;
+    if (first) { lastFocus = document.activeElement as HTMLElement; modal.hidden = false; lenis?.stop(); document.documentElement.style.overflow = 'hidden'; }
+    const r = (at || cards[openI]).getBoundingClientRect();
+    origin = `${(r.left + r.width / 2).toFixed(0)}px ${(r.top + r.height / 2).toFixed(0)}px`;
+    fill(openI);
+    $('.mbox').scrollTop = 0;
+    mbg.style.background = first ? 'transparent' : previous;
+    mpaint.style.background = colors[openI];
+    modal.style.setProperty('--on', textOn(colors[openI]));
+    const pr = [...prints.children];
+    fanned = false; lead = -1;
+    tl?.kill();
+    $('#mClose').focus({ preventScroll: true });
+    if (reduce) {
+      gsap.set(mpaint, { clipPath: 'none' }); gsap.set([folder, sheet], { clearProps: 'transform,opacity' }); gsap.set(fcover, { rotateX: -180, autoAlpha: 0 });
+      pr.forEach((el, k) => gsap.set(el, pose(k, -1))); fanned = true;
+      return;
+    }
+    gsap.set(fcover, { rotateX: 0, autoAlpha: 1 });
+    gsap.set(pr, { rotate: (k: number) => (k - 1) * 2, scale: .9, zIndex: (k: number) => (k === 1 ? 2 : 1) });
+    tl = gsap.timeline({ onComplete: () => { fanned = true; } })
+      .fromTo(mpaint, { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: .75, ease: 'power2.inOut' })
+      .fromTo(folder, { y: 260, opacity: 0, rotate: 10 }, { y: 0, opacity: 1, rotate: -2, duration: .7, ease: 'back.out(1.5)' }, .25)
+      .fromTo(sheet, { y: 120, opacity: 0, rotate: 3 }, { y: 0, opacity: 1, rotate: 0, duration: .7, ease: 'back.out(1.4)' }, .38)
+      .to(fcover, { rotateX: -180, duration: .55, ease: 'power2.inOut' }, .8)
+      .set(fcover, { autoAlpha: 0 })
+      .to(pr, { xPercent: (k: number) => pose(k, -1).xPercent, yPercent: (k: number) => pose(k, -1).yPercent, rotate: (k: number) => pose(k, -1).rotate, scale: 1, duration: .75, ease: 'back.out(2)', stagger: .07 }, 1.1);
+  }
+  function closeFolder() {
+    const done = () => { modal.hidden = true; document.documentElement.style.overflow = ''; lenis?.start(); lastFocus?.focus({ preventScroll: true }); };
+    tl?.kill();
+    if (reduce) { done(); return; }
+    mbg.style.background = 'transparent';
+    tl = gsap.timeline({ onComplete: done })
+      .to([folder, sheet], { y: 160, opacity: 0, duration: .3, ease: 'power2.in', stagger: .04 })
+      .fromTo(mpaint, { clipPath: `circle(150% at 50% 50%)` }, { clipPath: `circle(0% at 50% 50%)`, duration: .5, ease: 'power2.inOut' }, .12);
+  }
+  $('#mClose').addEventListener('click', closeFolder);
+  $('#mPrev').addEventListener('click', () => openFolder(openI - 1, $('#mPrev')));
+  $('#mNext').addEventListener('click', () => openFolder(openI + 1, $('#mNext')));
+  addEventListener('keydown', (e) => {
+    if (modal.hidden || $('#ed').classList.contains('on')) return;
+    if (e.key === 'Escape') closeFolder();
+    if (e.key === 'ArrowRight') openFolder(openI + 1, $('#mNext'));
+    if (e.key === 'ArrowLeft') openFolder(openI - 1, $('#mPrev'));
+    if (e.key === 'Tab') {
+      // the only controls in the dialog are its three buttons
+      const b = $$('.mnav button'), at = b.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      b[(at + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+    }
+  });
+
+  /* ---------- numbers roll in and count up ---------- */
+  function countUp() {
+    $$('#venn b').forEach((el) => {
+      const raw = el.dataset.v || '', m = raw.match(/^(\D*)(\d+)(\D*)$/); // plain whole numbers only, so "4.8" or "1,200" stay as written
+      if (!m) return;
+      const o = { v: 0 };
+      gsap.to(o, { v: +m[2], duration: 1.4, ease: 'power3.out', onUpdate: () => { el.textContent = m[1] + Math.round(o.v) + m[3]; }, onComplete: () => { el.textContent = raw; } });
+    });
+  }
+
+  /* ---------- contact: the plane takes off ---------- */
+  const loop = $<SVGPathElement>('#loopP'), loopMask = $<SVGPathElement>('#loopMask'), loopPlane = $<SVGGElement>('#loopPlane');
+  let loopLen = 0, loopAt = 0;
+  /** Wide: under the buttons, up the right-hand side, one loop, and away. Narrow: one loop in the space below the buttons. */
+  function measureLoop() {
+    const svg = $<SVGSVGElement>('#loop'), w = svg.clientWidth, h = svg.clientHeight;
+    const pt = (x: number, y: number) => `${(x * w).toFixed(0)} ${(narrow() ? h - 210 + y * 210 : y * h).toFixed(0)}`;
+    const d = narrow()
+      ? `M${pt(-.05, .75)}C${pt(.25, .98)} ${pt(.56, .95)} ${pt(.54, .5)}S${pt(.3, .1)} ${pt(.32, .48)}S${pt(.74, .95)} ${pt(.88, .3)}`
+      : `M${pt(-.03, .88)}C${pt(.35, .99)} ${pt(.82, .97)} ${pt(.92, .62)}S${pt(.84, .07)} ${pt(.73, .12)}S${pt(.7, .29)} ${pt(.8, .26)}S${pt(.9, .17)} ${pt(.93, .1)}`;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    loop.setAttribute('d', d); loopMask.setAttribute('d', d);
+    loopLen = loop.getTotalLength();
+    loopMask.style.strokeDasharray = `${loopLen}`;
+    renderLoop(loopAt);
+  }
+  function renderLoop(p: number) {
+    loopAt = p;
+    const at = p * loopLen, a = loop.getPointAtLength(Math.max(0, at - 1)), b = loop.getPointAtLength(Math.min(loopLen, at + 1));
+    loopMask.style.strokeDashoffset = String(loopLen - Math.max(0, at - 40));
+    loopPlane.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1)})`);
+  }
+
+  /* ---------- wire up ---------- */
+  if (reduce) {
+    document.documentElement.classList.add('still');
+    works.style.setProperty('--on', '#3c42b9');
+    loopAt = 1; measureLoop(); addEventListener('resize', measureLoop);
+  } else {
+    measureHero(); measureWorks(); renderHero(0); renderWorks(); measureLoop();
+    ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.9}`, pin: true, onUpdate: (s) => renderHero(s.progress) });
+    if (text) {
+      const ws = [...letter.children] as HTMLElement[];
+      ws.forEach((w) => { w.style.opacity = '.25'; });
+      ScrollTrigger.create({ trigger: letter, start: 'top 80%', end: 'bottom 50%', onUpdate: (s) => { const n = s.progress * ws.length * 1.1; ws.forEach((w, i) => { w.style.opacity = i < n ? '1' : '.25'; }); } });
+    }
+    gsap.fromTo('#foreSq', { rotate: 9, y: 70 }, { rotate: -3, y: -20, ease: 'none', scrollTrigger: { trigger: '#fore', start: 'top bottom', end: 'bottom 60%', scrub: .6 } });
+    gsap.fromTo('.fore .vc', { scale: .2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#forePic', start: 'top bottom', end: 'top 30%', scrub: .6 } });
+    worksST = ScrollTrigger.create({ trigger: works, start: 'top top', end: () => `+=${innerHeight * (N * .62 + .6)}`, pin: true, onUpdate: (s) => { target = s.progress * N; } });
+    gsap.from('.num', { xPercent: -160, rotate: -200, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', stagger: { each: .1, from: 'end' }, scrollTrigger: { trigger: '#venn', start: 'top 82%', once: true, onEnter: countUp } });
+    gsap.from('#closeTitle span', { yPercent: 130, rotate: 14, opacity: 0, duration: .7, ease: 'back.out(2)', stagger: .08, scrollTrigger: { trigger: '#closeTitle', start: 'top 88%' } });
+    gsap.from('#contact > *', { scale: 0, duration: .55, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '#contact', start: 'top 95%' } });
+    ScrollTrigger.create({ trigger: '#close', start: 'top 75%', end: 'bottom bottom', onUpdate: (s) => renderLoop(s.progress) });
+    ScrollTrigger.addEventListener('refresh', () => { measureHero(); measureWorks(); measureLoop(); measure(); });
+    addEventListener('load', () => ScrollTrigger.refresh());
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+  measure();
+  addEventListener('resize', measure);
+  gsap.ticker.add((_t, ms) => {
+    planeFrame();
+    if (reduce) return;
+    const dt = Math.min(.05, ms / 1000), gap = target - turn;
+    turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 8));
+    renderWorks();
+    marqueeFrame(dt);
+  });
+  main.classList.add('ready');
+  return { intro };
 }

@@ -8,13 +8,13 @@
 
   Photos: upload image files to the public/images folder and write their
   names here, for example:
-    portrait: "images/georgi.jpg"            (hero photo behind the name)
-    foreword.image: "images/georgi-desk.jpg" (arch photo beside the letter)
+    portrait: "images/georgi.jpg"            (hero photo beside the name)
+    foreword.image: "images/georgi-desk.jpg" (photo beside the letter)
     images: ["images/workshop-1.jpg", "images/team.jpg", "images/stage.jpg"]
   Up to three images are shown when a project's folder opens. A project's
-  card on the works wheel uses its cover photo, e.g. cover: "images/card.jpg",
-  or the first of its images when cover is left "". With no photos, each project gets its own colour art.
-  Each project can have a colour for its cover art and backdrop, e.g. color: "#e3261c".
+  card in the works deck uses its cover photo, e.g. cover: "images/card.jpg",
+  or the first of its images when cover is left "". With no photos, each project gets its own drawing.
+  The background behind a project picks a colour by itself. To choose one, add e.g. color: "#e84125".
   Each project can also have a brand logo, shown in the top corner of its
   card and next to the title in its folder, e.g. logo: "images/brand-logo.svg".
   An SVG or a PNG with a transparent background works best. Leave it ""
@@ -48,8 +48,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0d00"
+      "cover": ""
     },
     {
       "title": "",
@@ -61,8 +60,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     },
     {
       "title": "",
@@ -74,8 +72,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     },
     {
       "title": "",
@@ -87,8 +84,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     },
     {
       "title": "",
@@ -100,8 +96,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     },
     {
       "title": "",
@@ -113,8 +108,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     },
     {
       "title": "",
@@ -126,8 +120,7 @@ window.YEARBOOK = {
       "numberLabel": "",
       "images": [],
       "logo": "",
-      "cover": "",
-      "color": "#ff0000"
+      "cover": ""
     }
   ],
   "numbers": [

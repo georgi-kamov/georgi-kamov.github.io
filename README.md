@@ -6,39 +6,47 @@ A year-in-review site, live at **https://georgi-kamov.github.io**.
 
 All text and photo paths live in **`public/content.js`**. Edit it right here on GitHub
 (open the file, click the pencil, write between the quotes, commit). The site rebuilds
-and goes live about a minute later. Empty fields (`""`) show as soft grey placeholder hints.
+and goes live about a minute later. Empty fields (`""`) show as soft placeholder hints.
 
 - **Photos:** upload them to `public/images/` and write their names in content.js,
-  e.g. `portrait: "images/georgi.jpg"`. The hero photo is `portrait`, the foreword arch is
+  e.g. `portrait: "images/georgi.jpg"`. The hero photo is `portrait`, the foreword photo is
   `foreword.image`, and each project has `images: [...]` for its folder and an optional `cover`
-  photo for its card on the works wheel (without it, the first image is used).
+  photo for its card in the works deck (without it, the first image is used).
   Photos around 1800px on the long side look sharp without being heavy.
-- **Projects:** copy or delete a `{ ... }` block. `color` sets the hue of its cover art
-  (shown in a muted, soft version), e.g. `color: "#a8775f"`.
+- **Projects:** copy or delete a `{ ... }` block. The background behind a project picks
+  a colour by itself. To choose your own, add e.g. `color: "#e84125"`.
 - **Brand logos:** `logo: "images/brand-logo.svg"` on a project shows the logo in the top
-  corner of its card on the works wheel and next to the title in its folder. An SVG or a transparent PNG works best;
+  corner of its card and next to the title in its folder. An SVG or a transparent PNG works best;
   leave it `""` for none. In edit mode, each project has a "Brand logo" slot.
 - **Months:** write a project's `month` as a month name ("March", "Mar 2026"),
-  and it lights up on the timeline above the wheel.
+  and it lights up in the row of months above the deck (on wide screens).
 
 **Edit mode:** open the site and press **Alt+E** to edit everything on the page
 (add `?edit` to the address to see the hint). Changes stay in that browser until you
 press **Export content.js** and upload that file to `public/content.js`.
 
+## The look
+
+Taken from [georgikamov.com](https://www.georgikamov.com): the indigo side panel (`#3c42b9`), coral (`#ff4d4d`)
+and orange (`#e84125`) on white, square photos, flat colour bands, Jost for headings and PT Serif for text.
+The overlapping circles come from his design thinking slides. The colours are variables at the top of `src/styles/site.css`.
+
 ## The scenes
 
-1. **Hero:** the outlined name over the photo, with an ink blob that follows the cursor.
-   On scroll the name slides apart, the photo closes, the scene blurs out and 2026 comes into focus over a month ruler.
-2. **Foreword:** an arched photo, a turning badge and a letter whose words light up as you read.
-3. **Works:** a ring of covers that opens into a 3D wheel.
-   Each project opens as a frosted glass folder.
-4. **Numbers:** counters that run up when they come into view.
-5. **Contact:** the closing line fills in as you scroll, then the footer with Sofia's local time.
+1. **Opening:** an indigo sheet folds back into the side panel and the photo and circles pop in.
+   On scroll, circles burst out of the photo, the year bounces in and the twelve months pop up.
+2. **Foreword:** the letter lights up as you read, beside a square photo that swings into place.
+3. **Works:** photo cards scattered on a white wall gather into a deck. Each scroll step flicks the top card away
+   and a circle of the next project's colour fills the screen. "Open" shows the project's folder with its photos and story.
+4. **Numbers:** overlapping circles roll in and count up.
+5. **Contact:** a paper plane loops past the contact buttons.
+
+The small paper plane in the side panel (the top bar on phones) shows how far down the page you are.
 
 ## Code
 
-Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling.
-Fonts (Instrument Serif, Inter Tight) are self-hosted. It respects reduced-motion settings.
+Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling. Fonts are self-hosted and include Cyrillic.
+With reduced motion turned on, nothing is pinned and the projects are shown as a plain grid.
 
 ```
 npm install
