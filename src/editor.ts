@@ -7,17 +7,17 @@
   Ported from the first version, so it is left untyped.
 */
 import { boot } from './site';
-import type { StartOptions } from './types';
+import { AUTO } from './colors';
 
 /* ---------- content loading + Alt+E edit mode ---------- */
 const KEY = 'gk-yearbook-content-v1';
 const FILE = window.YEARBOOK || {};
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const ED = {mode: 'local', db: null, assets: null, downloads: null, canSave: true, W: null, dirty: false, built: false, app: null};
-const withTimeout = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(() => r(null), ms))]);
+const withTimeout = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
 const ss = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} }, del: k => { try { sessionStorage.removeItem(k); } catch {} }};
 
-export async function start(opts: StartOptions = {}){
+export async function start(){
   let D = clone(FILE);
   const viewer = !!(window.claude && typeof window.claude.use === 'function');
   if (viewer){
@@ -30,12 +30,10 @@ export async function start(opts: StartOptions = {}){
     try { const ls = localStorage.getItem(KEY); if (ls) D = JSON.parse(ls); } catch {}
   }
   ED.D = D;
-  ED.app = boot(D, opts.hooks);
-  opts.afterBoot && opts.afterBoot(D, ED.app);
+  ED.app = boot(D);
   const y = ss.get('gk-y'); if (y){ ss.del('gk-y'); setTimeout(() => scrollTo(0, +y), 60); }
   if (ss.get('gk-edit')){ ss.del('gk-edit'); openEditor(); }
   else if (viewer || /[?&]edit\b/.test(location.search) || /^(localhost|127\.)/.test(location.hostname)) tip('Press Alt+E to edit', 3200);
-  if (opts.ready) await opts.ready;
   ED.app.intro();
   if (viewer){
     window.claude.use('assets').then(a => { ED.assets = a; }).catch(() => {});
@@ -110,7 +108,6 @@ function slot(src, label, onSet, onClear, cls = ''){
   if (src){ const x = h('button', {class: 'x', type: 'button', 'aria-label': 'Remove ' + label, text: '✕', onclick: e => { e.stopPropagation(); onClear(); dirty(); }}); el.append(x); }
   return el;
 }
-const AUTO = ['#a8775f', '#7d8471', '#6f7f8a', '#b09a72', '#8a7a8e', '#6e8a7a', '#a5806f', '#8c8a6e'];
 
 function buildProjects(box){
   box.replaceChildren();
@@ -129,16 +126,16 @@ function buildProjects(box){
     const autoB = h('button', {class: 'eb', type: 'button', text: 'Auto', onclick: () => { delete p.color; sw.style.background = AUTO[i % AUTO.length]; col.value = AUTO[i % AUTO.length]; dirty(); }});
     const imgs = h('div', {class: 'imgs'}, [0, 1, 2].map(k => slot(p.images[k], 'photo ' + (k + 1), u => { p.images[k] = u; p.images = p.images.filter(Boolean); buildProjects(box); }, () => { p.images.splice(k, 1); buildProjects(box); })));
     const cover = h('div', {class: 'logorow'}, slot(p.cover, 'card background', u => { p.cover = u; buildProjects(box); }, () => { delete p.cover; buildProjects(box); }, 'cover'),
-      h('p', {class: 'hint', text: 'Card background (optional). Fills the project card on the works wheel and the backdrop behind the open folder. Without it, the first folder photo is used.'}));
+      h('p', {class: 'hint', text: 'Card background (optional). Fills the project card in the deck. Without it, the first folder photo is used.'}));
     const logo = h('div', {class: 'logorow'}, slot(p.logo, 'brand logo', u => { p.logo = u; buildProjects(box); }, () => { delete p.logo; buildProjects(box); }, 'logo'),
-      h('p', {class: 'hint', text: 'Brand logo (optional). Shows in the top corner of the project card and next to the title in the folder. An SVG or a PNG with a transparent background works best.'}));
+      h('p', {class: 'hint', text: 'Brand logo (optional). Shows in the corner of the project card and next to the title in the folder. An SVG or a PNG with a transparent background works best.'}));
     const det = h('details', {}, h('summary', {text: 'Details'}),
       field('Title', p, 'title', {onInput: () => { title.textContent = (String(i + 1).padStart(2, '0')) + ' · ' + (p.title || 'Untitled project'); }}),
       h('div', {class: 'two'}, field('Client or partner', p, 'client'), field('Month', p, 'month')),
       field('Your role', p, 'role'),
       field('Story', p, 'story', {area: true}),
       h('div', {class: 'two'}, field('Big number', p, 'number', {ph: 'e.g. 120'}), field('What it counts', p, 'numberLabel')));
-    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Colour for the cover art', autoB), cover, h('p', {class: 'hint', text: 'Folder photos (up to three)'}), imgs, logo, det));
+    box.append(h('div', {class: 'pj'}, head, h('div', {class: 'colr'}, col, 'Background colour behind this project', autoB), cover, h('p', {class: 'hint', text: 'Folder photos (up to three)'}), imgs, logo, det));
   });
   box.append(h('button', {class: 'eb add', type: 'button', text: '+ Add project', onclick: () => { W.projects.push({title: '', client: '', month: '', role: '', story: '', number: '', numberLabel: '', images: [], logo: '', cover: ''}); dirty(); buildProjects(box); }}));
 }
@@ -181,9 +178,9 @@ function rebuildBody(){
     h('details', {open: ''}, h('summary', {text: 'Hero'}),
       h('div', {class: 'two'}, field('Name', W, 'name'), field('Year', W, 'year')),
       field('Tagline', W, 'tagline'),
-      h('p', {class: 'hint', text: 'Hero photo (behind the name)'}), portBox,
+      h('p', {class: 'hint', text: 'Hero photo (the square beside your name)'}), portBox,
       h('label', {}, 'Words in the scrolling band (comma separated)', marq)),
-    h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (the arch beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
+    h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (the square beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
     h('details', {open: ''}, h('summary', {text: 'Projects (' + (W.projects || []).length + ')'}), projBox),
     h('details', {}, h('summary', {text: 'Year in numbers'}), nums),
     h('details', {}, h('summary', {text: 'Contact'}), field('Closing line', W.closing, 'title'), field('Email', W.closing, 'email'), field('Website', W.closing, 'website'), field('LinkedIn', W.closing, 'linkedin'), field('Facebook', W.closing, 'facebook')),
