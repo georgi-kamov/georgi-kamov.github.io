@@ -8,10 +8,13 @@
 */
 import { boot } from './site';
 import { AUTO } from './colors';
+import { yearArt } from './mix';
 
 /* ---------- content loading + Alt+E edit mode ---------- */
 const KEY = 'gk-yearbook-content-v1';
+const DKEY = 'gk-yearbook-design'; // the design picked in this browser, kept apart from the text so switching never freezes the content
 const FILE = window.YEARBOOK || {};
+const designOf = o => (o && o.design === 'mix' ? 'mix' : 'main');
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const ED = {mode: 'local', db: null, assets: null, downloads: null, canSave: true, W: null, dirty: false, built: false, app: null};
 const withTimeout = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
@@ -26,14 +29,22 @@ export async function start(){
       ED.db = db; ED.mode = 'db';
       try { const snap = await withTimeout(db.doc('site/content').get(), 3500); if (snap && snap.exists){ const j = snap.data().json; if (typeof j === 'string') D = JSON.parse(j); } } catch {}
     }
-  } else {
-    try { const ls = localStorage.getItem(KEY); if (ls) D = JSON.parse(ls); } catch {}
   }
+  if (ED.mode === 'local'){
+    try { const ls = localStorage.getItem(KEY); if (ls) D = JSON.parse(ls); } catch {}
+    try { const d = localStorage.getItem(DKEY); if (d) D.design = designOf({design: d}); } catch {}
+  }
+  const asked = new URLSearchParams(location.search).get('design'); // ?design=mix shows a design without saving anything
+  if (asked) D.design = designOf({design: asked});
   ED.D = D;
   ED.app = boot(D);
   const y = ss.get('gk-y'); if (y){ ss.del('gk-y'); setTimeout(() => scrollTo(0, +y), 60); }
+  const tab = ss.get('gk-tab'); if (tab){ ss.del('gk-tab'); ED.tab = tab; }
+  const touch = matchMedia('(pointer: coarse)').matches;
   if (ss.get('gk-edit')){ ss.del('gk-edit'); openEditor(); }
-  else if (viewer || /[?&]edit\b/.test(location.search) || /^(localhost|127\.)/.test(location.hostname)) tip('Press Alt+E to edit', 3200);
+  else if (ss.get('gk-tip')){ ss.del('gk-tip'); tip('This is the ' + (designOf(D) === 'mix' ? 'mix' : 'main') + ' design. Tap here to edit', 12000); }
+  else if (/[?&]edit\b/.test(location.search)) openEditor();
+  else if (viewer || /^(localhost|127\.)/.test(location.hostname)) touch ? tip('Tap here to edit', 9000) : tip('Press Alt+E to edit', 3200);
   ED.app.intro();
   if (viewer){
     window.claude.use('assets').then(a => { ED.assets = a; }).catch(() => {});
@@ -44,10 +55,11 @@ export async function start(){
 
 let tipEl = null;
 function tip(text, ms){
-  if (!tipEl){ tipEl = document.createElement('div'); tipEl.className = 'edtip'; document.body.appendChild(tipEl); }
-  tipEl.textContent = text; tipEl.style.opacity = 1;
-  clearTimeout(tip.t); tip.t = setTimeout(() => { tipEl.style.opacity = 0; }, ms);
+  if (!tipEl){ tipEl = document.createElement('button'); tipEl.type = 'button'; tipEl.className = 'edtip'; tipEl.addEventListener('click', () => { hideTip(); openEditor(); }); document.body.appendChild(tipEl); }
+  tipEl.textContent = text; tipEl.classList.remove('off');
+  clearTimeout(tip.t); tip.t = setTimeout(hideTip, ms);
 }
+const hideTip = () => tipEl && tipEl.classList.add('off');
 
 /* tiny DOM builder: text always goes in as textContent / value */
 function h(tag, props, ...kids){
@@ -66,7 +78,8 @@ const edEl = document.getElementById('ed');
 let statusEl, saveBtn;
 function setStatus(t, bad){ if (statusEl){ statusEl.textContent = t; statusEl.classList.toggle('bad', !!bad); } }
 function dirty(){ ED.dirty = true; setStatus('Unsaved changes'); refreshHeader(); }
-function refreshHeader(){ if (saveBtn){ saveBtn.disabled = !ED.canSave; saveBtn.textContent = ED.canSave ? 'Save & view' : 'Only editors can save'; } }
+function refreshHeader(){ if (saveBtn){ saveBtn.disabled = !ED.canSave; saveBtn.textContent = ED.canSave ? 'Save & view' : 'Only editors can save'; }
+  if (ED.designs) buildDesigns(); }
 
 function field(label, obj, key, opts = {}){
   const inp = opts.area ? h('textarea', {value: obj[key] || '', rows: 4}) : h('input', {type: 'text', value: obj[key] || '', placeholder: opts.ph || ''});
@@ -154,15 +167,67 @@ function buildEditor(){
       h('button', {class: 'eb', type: 'button', text: 'Export content.js', onclick: exportFile}),
       h('button', {class: 'eb', type: 'button', text: 'Reset', title: 'Go back to the content.js file', onclick: () => { ED.W = clone(FILE); rebuildBody(); dirty(); setStatus('Reset to content.js, not saved yet'); }}),
       h('button', {class: 'eb', type: 'button', text: 'Close', onclick: closeEditor})),
-    h('div', {class: 'st', text: where}), statusEl);
-  const bd = h('div', {class: 'bd', 'data-lenis-prevent': ''});
-  edEl.replaceChildren(header, bd);
-  ED.body = bd;
+    h('div', {class: 'st', text: where}), statusEl, tabs());
+  const bd = h('div', {class: 'bd', id: 'edContent', role: 'tabpanel', 'aria-labelledby': 'edTabContent', 'data-lenis-prevent': ''});
+  const dz = h('div', {class: 'bd', id: 'edDesign', role: 'tabpanel', 'aria-labelledby': 'edTabDesign', 'data-lenis-prevent': ''});
+  edEl.replaceChildren(header, bd, dz);
+  ED.body = bd; ED.designs = dz;
   rebuildBody();
+  showTab(ED.tab || 'content');
   refreshHeader();
+}
+/* ---------- the two tabs: what the page says, and which design it wears ---------- */
+const TABS = {content: 'Content', design: 'Design'};
+function tabs(){
+  const list = h('div', {class: 'tabs', role: 'tablist', 'aria-label': 'Edit mode'});
+  Object.entries(TABS).forEach(([id, label]) => list.append(h('button', {type: 'button', role: 'tab', id: 'edTab' + label, 'aria-controls': 'ed' + label, text: label, onclick: () => showTab(id)})));
+  list.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    showTab(ED.tab === 'content' ? 'design' : 'content');
+    document.getElementById('edTab' + TABS[ED.tab]).focus();
+  });
+  return list;
+}
+function showTab(id){
+  ED.tab = id;
+  Object.entries(TABS).forEach(([k, label]) => {
+    const t = document.getElementById('edTab' + label), on = k === id;
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    document.getElementById('ed' + label).hidden = !on;
+  });
+}
+const DESIGNS = [
+  {id: 'main', name: 'Main', about: 'His square photo with circles behind it. The circles burst open into the year.'},
+  {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.'},
+];
+/** A small drawing of each design's first screen. It holds no text from the page. */
+const thumb = id => '<span class="thumb ' + id + '" aria-hidden="true"><i class="bar"></i>' + (id === 'mix'
+  ? '<span class="year">' + yearArt('2026', '<i></i>') + '</span>'
+  : '<b>2026</b><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="sq1"></i>') + '</span>';
+function buildDesigns(){
+  const now = designOf(ED.W);
+  ED.designs.replaceChildren(
+    h('p', {class: 'hint', text: 'Pick a design and the page changes to it. Both use the same text and photos.'}),
+    h('div', {class: 'designs', role: 'group', 'aria-label': 'Design'}, DESIGNS.map(d => {
+      const b = h('button', {class: 'design', type: 'button', 'aria-pressed': String(d.id === now), onclick: () => pickDesign(d.id)});
+      b.innerHTML = thumb(d.id);
+      b.append(h('span', {class: 'dn'}, h('b', {text: d.name}), h('small', {text: d.id === now ? 'In use' : 'Switch to this'})), h('span', {class: 'da', text: d.about}));
+      b.disabled = !ED.canSave;
+      return b;
+    })),
+    h('p', {class: 'hint', text: ED.mode === 'db'
+      ? 'Switching saves, together with any other changes you have made here.'
+      : 'Switching changes the page in this browser only. To change it for everyone, press Export content.js and upload that file to public/content.js.'}));
+}
+async function pickDesign(id){
+  const was = ED.W.design;
+  if (id === designOf(ED.W)) return setStatus('The page already has this design');
+  ED.W.design = id;
+  if (!await save(true)){ ED.W.design = was; }
 }
 function rebuildBody(){
   const W = ED.W, bd = ED.body;
+  buildDesigns();
   W.foreword = W.foreword || {}; W.closing = W.closing || {};
   const portBox = h('div');
   const drawPort = () => portBox.replaceChildren(slot(W.portrait, 'portrait', u => { W.portrait = u; drawPort(); }, () => { W.portrait = ''; drawPort(); }, 'port'));
@@ -178,8 +243,8 @@ function rebuildBody(){
     h('details', {open: ''}, h('summary', {text: 'Hero'}),
       h('div', {class: 'two'}, field('Name', W, 'name'), field('Year', W, 'year')),
       field('Tagline', W, 'tagline'),
-      h('p', {class: 'hint', text: 'Hero photo (the square beside your name)'}), portBox,
-      h('label', {}, 'Words in the scrolling band (comma separated)', marq)),
+      h('p', {class: 'hint', text: designOf(W) === 'mix' ? 'Hero photo (the circle in the zero)' : 'Hero photo (the square beside your name)'}), portBox,
+      h('label', {}, 'Words in the scrolling band' + (designOf(W) === 'mix' ? ', shown in the Main design' : '') + ' (comma separated)', marq)),
     h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (the square beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
     h('details', {open: ''}, h('summary', {text: 'Projects (' + (W.projects || []).length + ')'}), projBox),
     h('details', {}, h('summary', {text: 'Year in numbers'}), nums),
@@ -201,23 +266,34 @@ addEventListener('keydown', e => {
   if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyE' || e.key === 'e' || e.key === 'E' || e.key === '€' || e.key === '´')){ e.preventDefault(); toggleEditor(); }
 }, true);
 
-async function save(){
-  if (!ED.canSave) return;
+/** Saves and reloads. When switching designs, the page starts from the top so the new opening plays. */
+async function save(switching){
+  switching = switching === true;
+  if (!ED.canSave) return false;
   const json = JSON.stringify(ED.W);
-  saveBtn.disabled = true; setStatus('Saving…');
+  saveBtn.disabled = true; setStatus(switching ? 'Switching…' : 'Saving…');
   try {
     if (ED.mode === 'db') await ED.db.doc('site/content').set({json, savedAt: Date.now()});
-    else localStorage.setItem(KEY, json);
+    else {
+      if (!switching || ED.dirty) localStorage.setItem(KEY, json);
+      if (designOf(ED.W) === designOf(FILE)) localStorage.removeItem(DKEY); else localStorage.setItem(DKEY, designOf(ED.W));
+    }
   } catch (e) {
     saveBtn.disabled = false;
     const code = e && (e.code || e.name) || 'error';
     setStatus(code === 'invalid_argument' ? 'Could not save: too large or no permission. Try fewer or smaller photos.' : code === 'QuotaExceededError' ? 'Browser storage is full. Remove some photos or use Export.' : 'Could not save (' + code + ')', true);
-    return;
+    return false;
   }
   ED.dirty = false;
-  ss.set('gk-edit', '1'); ss.set('gk-y', String(scrollY));
+  // on a phone the panel covers the page, so after a switch it stays closed and a button brings it back
+  ss.set(switching && innerWidth <= 700 ? 'gk-tip' : 'gk-edit', '1');
+  ss.set('gk-tab', ED.tab); ss.set('gk-y', String(switching ? 0 : scrollY));
   setStatus('Saved. Reloading…');
+  if (switching) scrollTo(0, 0);
+  const url = new URL(location.href); // an address that asks for a design would undo the switch
+  if (url.searchParams.has('design')){ url.searchParams.delete('design'); history.replaceState(null, '', url); }
   location.reload();
+  return true;
 }
 async function exportFile(){
   const txt = '/*\n  GEORGI KAMOV · ' + (ED.W.year || '') + ' · CONTENT FILE (exported from edit mode)\n  Upload this file to public/content.js in the repository.\n*/\n\nwindow.YEARBOOK = ' + JSON.stringify(ED.W, null, 2).replace(/</g, '\\u003c') + ';\n';

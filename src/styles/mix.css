@@ -1,0 +1,50 @@
+/* The mix design: same side panel, fonts and white space, with everything else built from shapes (src/mix.ts) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mix .marq{display:none}
+
+/* the year, with his photo in the zero */
+.mix .hero{height:auto;min-height:max(100svh,520px);display:grid}
+.mix .hero-in{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:0;gap:0;padding:60px var(--gap)}
+.mix .h-name{font-size:clamp(36px,4.3vw,70px)}
+.mix .h-tag{margin-top:clamp(24px,4.5vh,40px);font-style:italic}
+.year{--d:min(calc((100vw - var(--side) - var(--gap)*2)/(var(--n)*1.09)),calc((100svh - 300px)/1.5));display:flex;gap:calc(var(--d)*.09);margin-top:clamp(22px,4vh,40px)}
+.yd{position:relative;flex:none;width:max(64px,var(--d));aspect-ratio:2/3}
+.yd svg{overflow:visible;object-fit:fill}
+.ypic{position:absolute;left:7%;top:50%;width:86%;aspect-ratio:1;margin-top:-43%;border-radius:50%;overflow:hidden;background:var(--coral)}
+.ypic .cut{position:absolute;left:-4%;bottom:-3%;width:108%;height:auto}
+
+/* a tile for every month */
+.quilt{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.tile{position:relative;aspect-ratio:1;overflow:hidden}
+.turn{height:100%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.tile b{position:absolute;left:clamp(8px,1vw,16px);bottom:clamp(8px,1vw,16px);padding:5px 11px 6px;background:#fff;color:#14163f;font:700 clamp(15px,1.2vw,20px)/1.1 var(--head)}
+@media(hover:hover){.tile:hover .turn{transform:rotate(90deg)}}
+@media(min-width:1600px){.quilt{grid-template-columns:repeat(6,1fr)}}
+.strip{display:grid;grid-template-columns:repeat(7,1fr)}
+
+/* foreword, posters and numbers */
+.mix .cap{padding:6px 11px 7px;background:#fff}
+.mix .card-pic{aspect-ratio:3/4}
+.mix .works:not(.dealt) .card h3{width:calc((var(--cw) - 40px)/1.9);transform:translateY(30%) scale(1.9)}
+.mix .num:nth-child(2) i{border-radius:50% 0}
+.mix .num:nth-child(3) i{inset:6%;border-radius:0}
+.mix .num:nth-child(4) i{border-radius:0 50% 50% 0}
+
+@media(max-width:900px){
+  .mix .hero-in{padding:calc(var(--bar) + 30px) 20px 40px}
+  .quilt{grid-template-columns:repeat(3,1fr)}
+  .mix .num:nth-child(n+3){margin-top:0}
+}
+/* upright phones and tablets: the year stands in two rows, as large as the screen allows */
+@media(max-width:900px) and (orientation:portrait){
+  .year{--d:min(calc((100vw - 40px)/2.09),calc((100svh - 330px)/3.1));flex-wrap:wrap;width:calc(var(--d)*2.1)}
+}
+@media(max-width:900px) and (max-height:500px){
+  .mix .hero{min-height:100svh}
+  .mix .hero-in{padding-block:calc(var(--bar) + 14px) 14px}
+  .year{--d:calc((100svh - 210px)/1.5);margin-top:12px}
+  .mix .h-tag{margin-top:12px}
+  .mix .works:not(.dealt) .card h3{width:calc((var(--cw) - 40px)/1.15);font-size:18px;transform:translateY(40%) scale(1.15)}
+  .quilt{grid-template-columns:repeat(6,1fr)}
+}
+.still.mix .hero-in{height:auto}

@@ -20,13 +20,19 @@
   An SVG or a PNG with a transparent background works best. Leave it ""
   for no logo.
 
+  The site has two designs. "design" picks the one everyone sees:
+  "main" is the photo with circles, "mix" is the year built from shapes.
+  To look at the other one without changing anything, add ?design=mix
+  (or ?design=main) to the site's address.
+
   Add or remove projects by copying or deleting a { ... } block below.
 
-  Easier: open the site, press Alt+E to edit everything on the page,
+  Easier: open the site, press Alt+E (on a phone, add ?edit to the address) to edit everything on the page,
   then use "Export content.js" and upload that file here.
 */
 
 window.YEARBOOK = {
+  "design": "main",
   "name": "Georgi Kamov",
   "year": "2026",
   "tagline": "",

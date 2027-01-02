@@ -8,6 +8,8 @@ export interface Project {
   cover?: string;
 }
 export interface Content {
+  /** Which of the two designs the page wears. Anything but "mix" is the main one. */
+  design?: string;
   name?: string; year?: string; tagline?: string; portrait?: string; marquee?: string[];
   foreword?: { text?: string; signature?: string; image?: string };
   projects?: Project[];

@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { contrastColor, projectColor, textOn } from './colors';
+import { closingStrip, forewordArt, monthTiles, poster, yearArt } from './mix';
 import type { App, Content, Project } from './types';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -26,6 +27,9 @@ export function boot(D: Content): App {
   const NAME = D.name || 'Georgi Kamov';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const main = $('#main');
+  /** The second design, where everything is built from shapes. */
+  const mix = D.design === 'mix';
+  document.documentElement.classList.toggle('mix', mix);
   const narrow = () => innerWidth <= 900;
   const colors = P.map((p, i) => projectColor(p.color, i));
 
@@ -35,25 +39,44 @@ export function boot(D: Content): App {
   function art(i: number, k = 0): string {
     const own = colors[i] ?? '#ffc62e', a = contrastColor(own, i + k), b = contrastColor(a, i + k + 1);
     const bg = ['#eceefb', '#fff4d3', '#ffe9e4', '#e6f6f0'][(i + k) % 4];
+    // light tints, so the places where the circles overlap stay clean
+    const [t1, t2, t3] = [['#ffd35c', '#ff9d96', '#ffb3cd'], ['#a9affa', '#9fdcf7', '#ffb3cd'], ['#ffd35c', '#8fdcc0', '#9fdcf7']][(i + k) % 3];
+    const mix = 'style="mix-blend-mode:multiply"';
     const shapes = [
-      `<g style="mix-blend-mode:multiply"><circle cx="155" cy="160" r="92" fill="${own}"/><circle cx="245" cy="160" r="92" fill="${a}" style="mix-blend-mode:multiply"/><circle cx="200" cy="238" r="92" fill="${b}" style="mix-blend-mode:multiply"/></g>`,
+      `<g style="isolation:isolate"><circle cx="155" cy="160" r="92" fill="${t1}"/><circle cx="245" cy="160" r="92" fill="${t2}" ${mix}/><circle cx="200" cy="238" r="92" fill="${t3}" ${mix}/></g>`,
       `<rect x="70" y="80" width="112" height="112" fill="${own}" transform="rotate(-6 126 136)"/><rect x="214" y="66" width="112" height="112" fill="${a}" transform="rotate(5 270 122)"/><rect x="92" y="216" width="112" height="112" fill="${b}" transform="rotate(4 148 272)"/><rect x="226" y="208" width="112" height="112" fill="#ffc62e" transform="rotate(-4 282 264)"/>`,
       `<path d="M40 330a160 160 0 0 1 320 0z" fill="${own}"/><path d="M95 330a105 105 0 0 1 210 0z" fill="${a}"/><path d="M148 330a52 52 0 0 1 104 0z" fill="${b}"/><circle cx="310" cy="92" r="36" fill="#ffc62e"/>`,
       `<path d="M50 320C150 330 130 190 210 210s40 110 120-90" fill="none" stroke="${own}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 19"/><path d="m272 128 92-62-28 112-32-34z" fill="${a}"/><circle cx="92" cy="110" r="44" fill="${b}"/>`,
+      `<path d="M60 84h196v132H142l-42 42v-42H60z" fill="${own}"/><path d="M158 190h186v124h-36v42l-42-42H158z" fill="${a}"/><circle cx="210" cy="252" r="11" fill="#fff"/><circle cx="251" cy="252" r="11" fill="#fff"/><circle cx="292" cy="252" r="11" fill="#fff"/>`,
+      `<path d="M50 276h75v64H50z" fill="${own}"/><path d="M125 216h75v124h-75z" fill="${a}"/><path d="M200 156h75v184h-75z" fill="${b}"/><path d="M275 176h75v164h-75z" fill="#3c42b9"/><path d="M309 176V62" stroke="#1d2160" stroke-width="6" stroke-linecap="round"/><path d="m312 64 58 24-58 24z" fill="#e84125"/>`,
+      `<circle cx="200" cy="200" r="132" fill="${own}"/><circle cx="200" cy="200" r="92" fill="#fff"/><circle cx="200" cy="200" r="54" fill="${a}"/><path d="M200 200 318 82" stroke="#1d2160" stroke-width="7" stroke-linecap="round"/><path d="m308 92 2-38 36-28 2 26 26 2-28 36z" fill="#ffc62e"/>`,
     ];
     return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${bg}"/>${shapes[(i + k) % shapes.length]}</svg>`;
   }
-  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? `<img src="${esc(src)}" alt="${esc(alt)}">` : art(i, k));
+  const img = (src: string, alt: string) => `<img src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
+  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? img(src, alt) : mix ? poster(i + k) : art(i, k));
   const logo = (p: Project, cls: string) => (p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc(`${p.client || p.title || 'Brand'} logo`)}"></span>` : '');
 
   /* ---------- static content ---------- */
+  if (mix) {
+    // his portrait also comes cut out of its background; any other photo fills the circle
+    const own = D.portrait === 'images/georgi.jpg';
+    const face = D.portrait ? img(own ? 'images/georgi-cutout.webp' : D.portrait, NAME).replace('<img', `<img class="${own ? 'cut' : ''}"`) : '';
+    const year = yearArt(YEAR, face || '<i></i>');
+    $('#top').innerHTML = `<div class="hero-in"><h1><span class="h-name" id="hName"></span> <span class="${year ? 'sr' : 'h-year'}" data-year></span></h1>
+      ${year ? `<div class="year" id="year" style="--n:${YEAR.length}">${year}</div>` : ''}<p class="h-tag" id="tagline"></p></div>`;
+    $('#top').insertAdjacentHTML('afterend', `<div class="quilt" id="quilt" aria-hidden="true">${monthTiles(MONTHS)}</div>`);
+    $('#close .foot').insertAdjacentHTML('beforebegin', `<div class="strip" id="strip" aria-hidden="true">${closingStrip()}</div>`);
+  }
   $$('[data-year]').forEach((el) => { el.textContent = YEAR; });
   $('#sideName').innerHTML = NAME.split(' ').map(esc).join('<br> ');
   $('#hName').textContent = NAME + (/s$/i.test(NAME) ? '’' : '’s');
   $('#tagline').innerHTML = f(D.tagline, 'A short line about the year');
-  $('#heroSq').innerHTML = photo(D.portrait, 0, 0, NAME);
-  $('#digits').innerHTML = [...YEAR].map((c) => `<span>${esc(c)}</span>`).join('');
-  $('#months').innerHTML = MONTHS.map((m, i) => `<span><i style="background:${DOTS[i % 4]}"></i>${m}</span>`).join('');
+  if (!mix) {
+    $('#heroSq').innerHTML = photo(D.portrait, 0, 0, NAME);
+    $('#digits').innerHTML = [...YEAR].map((c) => `<span>${esc(c)}</span>`).join('');
+    $('#months').innerHTML = MONTHS.map((m, i) => `<span><i style="background:${DOTS[i % 4]}"></i>${m}</span>`).join('');
+  }
   const words = [...(D.marquee?.length ? D.marquee : ['Projects', 'Workshops', 'Talks', 'Teams', 'Ideas']), YEAR];
   const mtrack = $('#mtrack');
   mtrack.innerHTML = words.map((w) => `<span>${esc(w)}<i></i></span>`).join('').repeat(4);
@@ -65,7 +88,7 @@ export function boot(D: Content): App {
     .trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
   $('#sig').innerHTML = f(D.foreword?.signature, 'Signature');
   $('#sigName').textContent = `${NAME}, ${YEAR}`;
-  $('#foreSq').innerHTML = photo(D.foreword?.image, 1, 2, NAME) + (D.foreword?.image ? '' : '<span class="cap">Foreword photo</span>');
+  $('#foreSq').innerHTML = (mix && !D.foreword?.image ? forewordArt() : photo(D.foreword?.image, 1, 2, NAME)) + (D.foreword?.image ? '' : '<span class="cap">Foreword photo</span>');
 
   const numbers = (D.numbers?.length ? D.numbers : [{}, {}, {}, {}]).slice(0, 4);
   $('#numsTitle').textContent = `${YEAR} in numbers`;
@@ -123,10 +146,13 @@ export function boot(D: Content): App {
     while (i < stops.length - 1 && y >= Math.min(stops[i + 1], max) - 2) i++;
     const end = i < stops.length - 1 ? Math.min(stops[i + 1], max) : max;
     const goal = Math.min(IDS.length - 1, i + (i < IDS.length - 1 && end > stops[i] ? clamp((y - stops[i]) / (end - stops[i])) : 0));
+    // the section counts as current once it fills half the screen
+    let now = i;
+    if (i < IDS.length - 1 && y >= Math.min(stops[i + 1] - innerHeight * .5, max - 2)) now++;
     const step = (goal - flown) * (reduce ? 1 : .12);
     flown += step;
     lean += (clamp(step * 500, -38, 38) - lean) * .12;
-    links.forEach((b, k) => { const on = k === Math.round(goal); if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); } });
+    links.forEach((b, k) => { const on = k === now; if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); } });
     if (narrow()) {
       const x = flown / (IDS.length - 1);
       flight.style.setProperty('--flown', x.toFixed(4));
@@ -162,7 +188,7 @@ export function boot(D: Content): App {
     });
     months.forEach((m, i) => { m.style.transform = `scale(${Math.max(0, back(clamp((p - .6 - i * .018) / .14))).toFixed(3)})`; });
   }
-  if (!reduce) {
+  if (!reduce && !mix) {
     const circles = $$('.hero .vc');
     const move = circles.map((c) => [gsap.quickTo(c, 'x', { duration: .9, ease: 'power3.out' }), gsap.quickTo(c, 'y', { duration: .9, ease: 'power3.out' })]);
     hero.addEventListener('pointermove', (e) => {
@@ -172,11 +198,23 @@ export function boot(D: Content): App {
   }
   /** The page opens as a full indigo sheet that folds back into the side panel. */
   function intro() {
-    if (reduce || scrollY > 40) return;
+    const root = document.documentElement;
+    if (reduce || scrollY > 40) { root.classList.remove('folded'); return; }
     const side = $('#side');
     const from = narrow() ? { height: '100svh' } : { width: '100vw' };
-    gsap.timeline({ onComplete: measure })
-      .from(side, { ...from, duration: .95, ease: 'expo.inOut', delay: .15, clearProps: 'width,height' })
+    root.classList.remove('folded');
+    const open = gsap.timeline({ onComplete: measure })
+      .from(side, { ...from, duration: .95, ease: 'expo.inOut', clearProps: 'width,height' }, .1);
+    if (mix) {
+      // the shapes fly in from all over and land as the year
+      const far = () => gsap.utils.random(-1, 1) * 420;
+      open.from('.year .pc', { x: far, y: far, rotate: () => gsap.utils.random([-270, -180, 180, 270]), scale: .3, transformOrigin: '50% 50%', duration: 1.25, ease: 'back.out(1.15)', stagger: { each: .035, from: 'random' } }, .55)
+        .from('.year .pc', { opacity: 0, duration: .2, stagger: { each: .02, from: 'random' } }, .5)
+        .from('.hero .h-name', { y: 40, opacity: 0, duration: .7, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, .8)
+        .from('.hero .h-tag', { y: 30, opacity: 0, duration: .7, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, 1.3);
+      return;
+    }
+    open
       .from('.hero .vc', { scale: 0, duration: 1.1, ease: 'elastic.out(1,.6)', stagger: .09, clearProps: 'scale' }, .7)
       .from('#heroSq', { scale: 0, rotate: -24, duration: .8, ease: 'back.out(1.7)', clearProps: 'transform' }, .8)
       .from('.hero-copy > *', { y: 50, opacity: 0, duration: .7, ease: 'back.out(1.6)', stagger: .1, clearProps: 'transform,opacity' }, .85);
@@ -200,23 +238,33 @@ export function boot(D: Content): App {
   $('#windex').innerHTML = P.map((p, i) => `<li><button data-w="${i}" class="${p.title ? '' : 'ph'}">${esc(p.title || `Project ${i + 1}`)}</button></li>`).join('');
   const index = $$('#windex button');
   $('#wmonths').innerHTML = MONTHS.map((m) => `<li>${m}</li>`).join('');
+  const count = $('#wcount');
   const monthEls = $$('#wmonths li');
   const monthOf = (m?: string) => (m ? MONTHS.findIndex((x) => m.trim().toLowerCase().startsWith(x.toLowerCase())) : -1);
   const seeded = (i: number, k: number) => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) - .5; };
+  const tall = mix ? 1.53 : 1.24; // height of a card for its width
   let spots: { x: number; y: number; r: number; s: number }[] = [];
-  let worksST: ScrollTrigger | null = null, turn = 0, target = 0, front = -2, drawn = -1, W = 0, H = 0;
+  let worksST: ScrollTrigger | null = null, turn = 0, target = 0, moved = 0, front = -2, drawn = -1, W = 0, H = 0;
 
   function measureWorks() {
-    W = works.clientWidth; H = works.clientHeight;
-    const cw = Math.min(narrow() ? W * .78 : W * .42, (H - (narrow() ? 250 : 190)) / 1.24, 560);
+    W = works.clientWidth; H = deck.offsetTop + deck.clientHeight;
+    const low = H < 500;
+    const cw = Math.min(narrow() ? W * .78 : W * .42, (H - (low ? 104 : narrow() ? 250 : 190)) / tall, 560);
     works.style.setProperty('--cw', `${cw.toFixed(0)}px`);
-    // loose grid for the scattered wall
-    const cols = Math.min(N, narrow() ? (N > 4 ? 3 : 2) : Math.max(3, Math.ceil(N / 2))), rows = Math.ceil(N / cols);
-    const top = narrow() ? 130 : 150, gx = (W * .94) / cols, gy = (H - top - 20) / rows;
-    const s = Math.min(gx / (cw * 1.12), gy / (cw * 1.24 * 1.1), .8);
-    spots = P.map((_, i) => {
-      const row = Math.floor(i / cols), inRow = row === rows - 1 ? N - cols * (rows - 1) : cols, col = i % cols;
-      return { x: (col - (inRow - 1) / 2) * gx + seeded(i, 1) * gx * .12, y: top + gy * (row + .5) - H / 2 - 24 + seeded(i, 2) * gy * .08, r: seeded(i, 3) * 20, s };
+    // loose rows for the scattered wall, as even as they can be with the longer ones in the middle
+    const perRow = low ? N : narrow() ? (N > 4 ? 3 : 2) : Math.max(3, Math.ceil(N / 2)), rows = Math.ceil(N / perRow);
+    const mid = (rows - 1) / 2, base = Math.floor(N / rows);
+    const lens = Array<number>(rows).fill(base);
+    [...lens.keys()].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b).slice(0, N - base * rows).forEach((k) => { lens[k]++; });
+    const top = low ? 120 : narrow() ? 130 : 140, gx = (W * .95) / Math.max(...lens), gy = (H - top - 16) / rows;
+    const s = Math.min(gx / (cw * 1.08), gy / (cw * tall * 1.08), .8);
+    const centre = deck.offsetTop + deck.clientHeight / 2;
+    spots = [];
+    lens.forEach((len, row) => {
+      for (let col = 0; col < len; col++) {
+        const i = spots.length;
+        spots.push({ x: (col - (len - 1) / 2) * gx + seeded(i, 1) * gx * .1, y: top + gy * (row + .5) - centre + seeded(i, 2) * gy * .06, r: seeded(i, 3) * 16, s });
+      }
     });
     drawn = -1;
   }
@@ -241,18 +289,25 @@ export function boot(D: Content): App {
     const wall = gather < 1, t = wall ? gather : flick;
     const from = wall ? '#ffffff' : colors[k], to = wall ? colors[0] : colors[Math.min(k + 1, N - 1)];
     paintA.style.background = from; paintB.style.background = to;
-    paintB.style.clipPath = `circle(${(t * Math.hypot(W, H) * .56).toFixed(1)}px at 50% 50%)`;
-    works.style.setProperty('--on', wall ? (t > .8 ? textOn(to) : '#3c42b9') : textOn(t > .8 ? to : from));
+    paintB.style.clipPath = `circle(${(t * Math.hypot(W, H) * .56).toFixed(1)}px at 50% ${(deck.offsetTop + deck.clientHeight / 2).toFixed(0)}px)`;
+    works.style.setProperty('--on', wall ? (t > .8 ? textOn(to) : '#3c42b9') : textOn(t > .6 ? to : from));
     const now = gather > .9 ? Math.round(pos) : -1;
     if (now !== front) {
       front = now;
       works.classList.toggle('dealt', now >= 0);
       cards.forEach((c, i) => { c.classList.toggle('front', i === now); });
       index.forEach((b, i) => b.classList.toggle('on', i === now));
+      if (now >= 0) count.textContent = `${now + 1} / ${N}`;
       const m = now >= 0 ? monthOf(P[now].month) : -1;
       monthEls.forEach((el, i) => el.classList.toggle('on', i === m));
     }
   }
+  /** Once scrolling stops, a half-thrown card falls to the nearer side instead of hanging in the air. */
+  const resting = () => {
+    if (performance.now() - moved < 180) return target;
+    if (target < 1) return target > .45 ? 1 : 0;
+    return 1 + Math.round(target - 1);
+  };
   const cardY = (i: number) => (worksST ? worksST.start + (worksST.end - worksST.start) * ((i + 1) / N) : 0);
   index.forEach((b, i) => b.addEventListener('click', () => scrollToY(cardY(i))));
   cards.forEach((c, i) => {
@@ -304,6 +359,7 @@ export function boot(D: Content): App {
     origin = `${(r.left + r.width / 2).toFixed(0)}px ${(r.top + r.height / 2).toFixed(0)}px`;
     fill(openI);
     $('.mbox').scrollTop = 0;
+    $('#mCount').textContent = `${openI + 1} / ${N}`;
     mbg.style.background = first ? 'transparent' : previous;
     mpaint.style.background = colors[openI];
     modal.style.setProperty('--on', textOn(colors[openI]));
@@ -367,7 +423,8 @@ export function boot(D: Content): App {
   /** Wide: under the buttons, up the right-hand side, one loop, and away. Narrow: one loop in the space below the buttons. */
   function measureLoop() {
     const svg = $<SVGSVGElement>('#loop'), w = svg.clientWidth, h = svg.clientHeight;
-    const pt = (x: number, y: number) => `${(x * w).toFixed(0)} ${(narrow() ? h - 210 + y * 210 : y * h).toFixed(0)}`;
+    const room = innerHeight < 500 ? 100 : 210;
+    const pt = (x: number, y: number) => `${(x * w).toFixed(0)} ${(narrow() ? h - room + y * room : y * h).toFixed(0)}`;
     const d = narrow()
       ? `M${pt(-.05, .75)}C${pt(.25, .98)} ${pt(.56, .95)} ${pt(.54, .5)}S${pt(.3, .1)} ${pt(.32, .48)}S${pt(.74, .95)} ${pt(.88, .3)}`
       : `M${pt(-.03, .88)}C${pt(.35, .99)} ${pt(.82, .97)} ${pt(.92, .62)}S${pt(.84, .07)} ${pt(.73, .12)}S${pt(.7, .29)} ${pt(.8, .26)}S${pt(.9, .17)} ${pt(.93, .1)}`;
@@ -390,8 +447,13 @@ export function boot(D: Content): App {
     works.style.setProperty('--on', '#3c42b9');
     loopAt = 1; measureLoop(); addEventListener('resize', measureLoop);
   } else {
-    measureHero(); measureWorks(); renderHero(0); renderWorks(); measureLoop();
-    ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.9}`, pin: true, onUpdate: (s) => renderHero(s.progress) });
+    if (!mix) { measureHero(); renderHero(0); }
+    measureWorks(); renderWorks(); measureLoop();
+    if (mix) {
+      // the digits tumble away at their own pace, and every month tile turns half a round into place
+      gsap.to('.yd', { y: (i: number) => [-70, -190, -110, -240][i % 4], rotate: (i: number) => [-10, 7, 12, -8][i % 4], ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .5 } });
+      gsap.fromTo('#quilt svg', { rotate: (i: number) => (i % 2 ? 180 : -180) }, { rotate: 0, ease: 'power1.out', stagger: .05, scrollTrigger: { trigger: '#quilt', start: 'top 95%', end: 'bottom 97%', scrub: .6 } });
+    } else ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.9}`, pin: true, onUpdate: (s) => renderHero(s.progress) });
     if (text) {
       const ws = [...letter.children] as HTMLElement[];
       ws.forEach((w) => { w.style.opacity = '.25'; });
@@ -399,12 +461,13 @@ export function boot(D: Content): App {
     }
     gsap.fromTo('#foreSq', { rotate: 9, y: 70 }, { rotate: -3, y: -20, ease: 'none', scrollTrigger: { trigger: '#fore', start: 'top bottom', end: 'bottom 60%', scrub: .6 } });
     gsap.fromTo('.fore .vc', { scale: .2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#forePic', start: 'top bottom', end: 'top 30%', scrub: .6 } });
-    worksST = ScrollTrigger.create({ trigger: works, start: 'top top', end: () => `+=${innerHeight * (N * .62 + .6)}`, pin: true, onUpdate: (s) => { target = s.progress * N; } });
+    worksST = ScrollTrigger.create({ trigger: works, start: 'top top', end: () => `+=${innerHeight * (N * .62 + .6)}`, pin: true, onUpdate: (s) => { target = s.progress * N; moved = performance.now(); } });
     gsap.from('.num', { xPercent: -160, rotate: -200, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', stagger: { each: .1, from: 'end' }, scrollTrigger: { trigger: '#venn', start: 'top 82%', once: true, onEnter: countUp } });
     gsap.from('#closeTitle span', { yPercent: 130, rotate: 14, opacity: 0, duration: .7, ease: 'back.out(2)', stagger: .08, scrollTrigger: { trigger: '#closeTitle', start: 'top 88%' } });
     gsap.from('#contact > *', { scale: 0, duration: .55, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '#contact', start: 'top 95%' } });
     ScrollTrigger.create({ trigger: '#close', start: 'top 75%', end: 'bottom bottom', onUpdate: (s) => renderLoop(s.progress) });
-    ScrollTrigger.addEventListener('refresh', () => { measureHero(); measureWorks(); measureLoop(); measure(); });
+    if (mix) gsap.fromTo('#strip svg', { rotate: (i: number) => (i % 2 ? 270 : -270) }, { rotate: 0, ease: 'power1.out', stagger: .05, scrollTrigger: { trigger: '#close', start: 'top 60%', end: 'bottom bottom', scrub: .6 } });
+    ScrollTrigger.addEventListener('refresh', () => { if (!mix) measureHero(); measureWorks(); measureLoop(); measure(); });
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
@@ -413,10 +476,10 @@ export function boot(D: Content): App {
   gsap.ticker.add((_t, ms) => {
     planeFrame();
     if (reduce) return;
-    const dt = Math.min(.05, ms / 1000), gap = target - turn;
+    const dt = Math.min(.05, ms / 1000), gap = resting() - turn;
     turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 8));
     renderWorks();
-    marqueeFrame(dt);
+    if (!mix) marqueeFrame(dt);
   });
   main.classList.add('ready');
   return { intro };
