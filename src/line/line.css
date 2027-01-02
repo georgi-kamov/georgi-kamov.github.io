@@ -88,7 +88,7 @@ h2{font-size:clamp(50px,6.2vw,98px)}
   #heroInk path{stroke-width:5.5}
   .face{left:26.6%;top:39.2%;width:55.5%}
   .written{left:20px;top:2%;font-size:31vw}
-  .tag{left:20px;top:93%}
+  .tag{left:20px;right:20px;top:93%}
   .fore{grid-template-columns:1fr;gap:34px;padding:40px 20px}
   .fore-pic{max-width:420px}
   .fore-copy{padding-bottom:30px}
