@@ -49,7 +49,7 @@ html.folded .side{width:100vw}
 .h-year{display:block;color:var(--coral);font-size:clamp(110px,15.5vw,270px);line-height:.95;letter-spacing:-.045em;margin-left:-.045em}
 .h-tag{margin:22px 0 0;color:var(--indigo);font-size:clamp(18px,1.6vw,24px);max-width:26em}
 .hero-pic{position:relative;justify-self:center;width:min(74%,56vh)}
-.hero-pic .sq{z-index:1}
+.hero-pic .sq{z-index:1;border-radius:50%}
 .vc-a{width:78%;aspect-ratio:1;left:-27%;top:-20%;background:var(--yellow)}
 .vc-b{width:62%;aspect-ratio:1;right:-24%;top:16%;background:var(--coral)}
 .vc-c{width:70%;aspect-ratio:1;left:-10%;bottom:-27%;background:#8f97f5}

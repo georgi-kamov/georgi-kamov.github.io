@@ -10,8 +10,8 @@
 .year{--d:min(calc((100vw - var(--side) - var(--gap)*2)/(var(--n)*1.09)),calc((100svh - 300px)/1.5));display:flex;gap:calc(var(--d)*.09);margin-top:clamp(22px,4vh,40px)}
 .yd{position:relative;flex:none;width:max(64px,var(--d));aspect-ratio:2/3}
 .yd svg{overflow:visible;object-fit:fill}
-.ypic{position:absolute;left:7%;top:50%;width:86%;aspect-ratio:1;margin-top:-43%;border-radius:50%;overflow:hidden;background:var(--coral)}
-.ypic .cut{position:absolute;left:-4%;bottom:-3%;width:108%;height:auto}
+.ypic{position:absolute;inset:4.7% 7%;border-radius:999px;overflow:hidden;background:var(--coral)}
+.ypic .cut{position:absolute;left:-23%;bottom:-2%;width:146%;max-width:none;height:auto}
 
 /* a tile for every month */
 .quilt{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}

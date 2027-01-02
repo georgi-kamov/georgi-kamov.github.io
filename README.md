@@ -8,8 +8,8 @@ The site can wear one of three designs, with the same text and photos in all of 
 
 - **first** (the one visitors see now): warm paper, his name in large outlined letters with an ink spot that follows
   the pointer, the works on a turning wheel and frosted folders.
-- **main:** his square photo with circles behind it, which burst open into the year.
-- **mix:** the year built from shapes with his photo in the zero, a tile for every month, and poster cards.
+- **main:** his round photo with circles behind it, which burst open into the year.
+- **mix:** the year built from shapes with his photo filling the zero, a tile for every month, and poster cards.
 
 Switch between them in edit mode, in the **Design** tab. That changes only your own browser.
 To change it for everyone, set `"design"` in `public/content.js` to `"first"`, `"main"` or `"mix"`
@@ -51,7 +51,8 @@ The overlapping circles come from his design thinking slides. The colours are va
 1. **Opening:** an indigo sheet folds back into the side panel and the photo and circles pop in.
    On scroll, circles burst out of the photo, the year bounces in and the twelve months pop up.
 2. **Foreword:** the letter lights up as you read, beside a square photo that swings into place.
-3. **Works:** photo cards scattered on a white wall gather into a deck. Each scroll step flicks the top card away
+3. **Works:** photo cards scattered on a white wall gather into a deck. One turn of the wheel, one swipe (up or sideways)
+   or an arrow key flicks the top card away
    and a circle of the next project's colour fills the screen. "Open" shows the project's folder with its photos and story.
 4. **Numbers:** overlapping circles roll in and count up.
 5. **Contact:** a paper plane loops past the contact buttons.
@@ -67,6 +68,7 @@ The small paper plane in the side panel (the top bar on phones) shows how far do
 and `src/styles/site.css`. Edit mode (`src/editor.ts`) picks the design and loads only the files it needs.
 
 Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling. Fonts are self-hosted and include Cyrillic.
+`src/steps.ts` makes a pinned scene rest on whole steps, one project at a time.
 With reduced motion turned on, nothing is pinned and the projects are shown as a plain grid.
 
 ```

@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { contrastColor, projectColor, textOn } from './colors';
 import { closingStrip, forewordArt, monthTiles, poster, yearArt } from './mix';
+import { restStops, sideways } from './steps';
 import type { App, Content, Project } from './types';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -138,10 +139,14 @@ export function boot(D: Content): App {
   /* ---------- the paper plane flies down the side panel as you read ---------- */
   const plane = $<SVGElement>('#plane'), flight = $('#flight');
   const links = $$('#flight button');
-  let flown = 0, lean = 0;
+  let flown = 0, lean = 0, seenY = -1, still = false;
   function planeFrame() {
     if (!stops.length) return;
-    const max = document.documentElement.scrollHeight - innerHeight, y = scrollY;
+    const y = scrollY;
+    // nothing to draw once the plane has caught up and the page is still
+    if (y === seenY && Math.abs(lean) < .01 && still) return;
+    seenY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
     let i = 0;
     while (i < stops.length - 1 && y >= Math.min(stops[i + 1], max) - 2) i++;
     const end = i < stops.length - 1 ? Math.min(stops[i + 1], max) : max;
@@ -150,7 +155,7 @@ export function boot(D: Content): App {
     let now = i;
     if (i < IDS.length - 1 && y >= Math.min(stops[i + 1] - innerHeight * .5, max - 2)) now++;
     const step = (goal - flown) * (reduce ? 1 : .12);
-    flown += step;
+    flown += step; still = Math.abs(step) < .00005;
     lean += (clamp(step * 500, -38, 38) - lean) * .12;
     links.forEach((b, k) => { const on = k === now; if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); } });
     if (narrow()) {
@@ -221,12 +226,13 @@ export function boot(D: Content): App {
   }
 
   /* ---------- word band, pushed along by scrolling ---------- */
-  let mx = 0, vel = 0;
+  let mx = 0, vel = 0, bandW = 0, bandOn = false;
+  new IntersectionObserver((es) => { bandOn = es[0].isIntersecting; bandW = mtrack.scrollWidth / 4; }, { rootMargin: '80px' }).observe(mtrack);
   function marqueeFrame(dt: number) {
+    if (!bandOn) return;
     vel += ((lenis ? lenis.velocity : 0) - vel) * .1;
     mx -= (70 + Math.abs(vel) * 28) * dt;
-    const loop = mtrack.scrollWidth / 4;
-    if (loop && -mx > loop) mx += loop;
+    if (bandW && -mx > bandW) mx += bandW;
     mtrack.style.transform = `translateX(${mx.toFixed(1)}px)`;
   }
 
@@ -244,7 +250,7 @@ export function boot(D: Content): App {
   const seeded = (i: number, k: number) => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) - .5; };
   const tall = mix ? 1.53 : 1.24; // height of a card for its width
   let spots: { x: number; y: number; r: number; s: number }[] = [];
-  let worksST: ScrollTrigger | null = null, turn = 0, target = 0, moved = 0, front = -2, drawn = -1, W = 0, H = 0;
+  let worksST: ScrollTrigger | null = null, turn = 0, target = 0, front = -2, drawn = -1, W = 0, H = 0;
 
   function measureWorks() {
     W = works.clientWidth; H = deck.offsetTop + deck.clientHeight;
@@ -272,9 +278,8 @@ export function boot(D: Content): App {
     if (drawn === turn) return;
     drawn = turn;
     const gather = inOut(clamp(turn / .9));
-    // each card rests for a moment before the next flick
     const raw = clamp(turn - 1, 0, N - 1), k = Math.min(Math.floor(raw), Math.max(0, N - 2));
-    const flick = smooth(clamp((raw - k - .22) / .56)), pos = k + flick;
+    const flick = smooth(raw - k), pos = k + flick;
     cards.forEach((c, i) => {
       const d = i - pos, o = spots[i];
       let x: number, y: number, r: number, s = 1;
@@ -302,13 +307,10 @@ export function boot(D: Content): App {
       monthEls.forEach((el, i) => el.classList.toggle('on', i === m));
     }
   }
-  /** Once scrolling stops, a half-thrown card falls to the nearer side instead of hanging in the air. */
-  const resting = () => {
-    if (performance.now() - moved < 180) return target;
-    if (target < 1) return target > .45 ? 1 : 0;
-    return 1 + Math.round(target - 1);
-  };
-  const cardY = (i: number) => (worksST ? worksST.start + (worksST.end - worksST.start) * ((i + 1) / N) : 0);
+  // the wall gathers over half a screen, then every card takes one turn of the wheel or one short swipe
+  const gatherLen = () => innerHeight * .55, cardLen = () => clamp(innerHeight * .38, 220, 400);
+  const stopsY = () => (worksST ? [worksST.start, ...P.map((_, i) => cardY(i))] : []);
+  const cardY = (i: number) => (worksST ? worksST.start + gatherLen() + cardLen() * i : 0);
   index.forEach((b, i) => b.addEventListener('click', () => scrollToY(cardY(i))));
   cards.forEach((c, i) => {
     c.addEventListener('click', () => { if (reduce || i === front) openFolder(i); else scrollToY(cardY(i)); });
@@ -461,7 +463,12 @@ export function boot(D: Content): App {
     }
     gsap.fromTo('#foreSq', { rotate: 9, y: 70 }, { rotate: -3, y: -20, ease: 'none', scrollTrigger: { trigger: '#fore', start: 'top bottom', end: 'bottom 60%', scrub: .6 } });
     gsap.fromTo('.fore .vc', { scale: .2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#forePic', start: 'top bottom', end: 'top 30%', scrub: .6 } });
-    worksST = ScrollTrigger.create({ trigger: works, start: 'top top', end: () => `+=${innerHeight * (N * .62 + .6)}`, pin: true, onUpdate: (s) => { target = s.progress * N; moved = performance.now(); } });
+    worksST = ScrollTrigger.create({ trigger: works, start: 'top top', end: () => `+=${gatherLen() + cardLen() * (N - 1)}`, pin: true, onUpdate: (s) => {
+      const y = s.progress * (s.end - s.start);
+      target = y < gatherLen() ? y / gatherLen() : 1 + (y - gatherLen()) / cardLen();
+    } });
+    restStops(lenis as Lenis, stopsY);
+    sideways(works, () => front >= 0 && !!worksST?.isActive && modal.hidden, (by) => scrollToY(cardY(clamp(front + by, 0, N - 1))));
     gsap.from('.num', { xPercent: -160, rotate: -200, opacity: 0, duration: 1.2, ease: 'back.out(1.2)', stagger: { each: .1, from: 'end' }, scrollTrigger: { trigger: '#venn', start: 'top 82%', once: true, onEnter: countUp } });
     gsap.from('#closeTitle span', { yPercent: 130, rotate: 14, opacity: 0, duration: .7, ease: 'back.out(2)', stagger: .08, scrollTrigger: { trigger: '#closeTitle', start: 'top 88%' } });
     gsap.from('#contact > *', { scale: 0, duration: .55, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '#contact', start: 'top 95%' } });
@@ -472,12 +479,12 @@ export function boot(D: Content): App {
     document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
   measure();
-  addEventListener('resize', measure);
+  addEventListener('resize', () => { measure(); seenY = -1; });
   gsap.ticker.add((_t, ms) => {
     planeFrame();
     if (reduce) return;
-    const dt = Math.min(.05, ms / 1000), gap = resting() - turn;
-    turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 8));
+    const dt = Math.min(.05, ms / 1000), gap = target - turn;
+    turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 14));
     renderWorks();
     if (!mix) marqueeFrame(dt);
   });

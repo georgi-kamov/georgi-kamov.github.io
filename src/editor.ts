@@ -15,8 +15,8 @@ const DKEY = 'gk-yearbook-design'; // the design picked in this browser, kept ap
 const FILE = window.YEARBOOK || {};
 const DESIGNS = [
   {id: 'first', name: 'First', about: 'Calm and warm. His name in large outlined letters with an ink spot that follows the pointer, and the works on a turning wheel.', photo: 'the arch between his names', open: () => import('./first')},
-  {id: 'main', name: 'Main', about: 'His square photo with circles behind it. The circles burst open into the year.', photo: 'the square beside your name', open: () => import('./modern')},
-  {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.', photo: 'the circle in the zero', open: () => import('./modern')},
+  {id: 'main', name: 'Main', about: 'His round photo with circles behind it. The circles burst open into the year.', photo: 'the circle beside your name', open: () => import('./modern')},
+  {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.', photo: 'the inside of the zero', open: () => import('./modern')},
 ];
 const designOf = o => (DESIGNS.find(d => d.id === (o && o.design)) || DESIGNS[0]).id;
 const designInfo = o => DESIGNS.find(d => d.id === designOf(o));

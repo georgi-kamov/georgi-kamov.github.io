@@ -74,9 +74,9 @@
 .thumb .c1{width:17%;left:64%;top:10%;background:var(--yellow)}
 .thumb .c2{width:14%;left:81%;top:36%;background:var(--coral)}
 .thumb .c3{width:15%;left:67%;top:60%;background:#8f97f5}
-.thumb .sq1{width:20%;aspect-ratio:1;left:69%;top:28%;background:#1d2160}
+.thumb .sq1{width:20%;aspect-ratio:1;left:69%;top:28%;background:#1d2160;border-radius:50%}
 .thumb svg{display:block;width:100%;height:100%;overflow:visible}
-.thumb .ypic{position:absolute;left:7%;top:50%;width:86%;aspect-ratio:1;margin-top:-43%;border-radius:50%;background:var(--coral)}
+.thumb .ypic{position:absolute;inset:4.7% 7%;border-radius:99px;background:var(--coral)}
 .thumb .year{display:flex;position:absolute;left:26%;top:50%;width:68%;transform:translateY(-50%);margin:0;flex-wrap:nowrap;--d:15.6cqw;gap:1.6cqw}
 .thumb .yd{position:relative;flex:none;width:var(--d);aspect-ratio:2/3}
 .thumb.first{background:#eeebe5}
