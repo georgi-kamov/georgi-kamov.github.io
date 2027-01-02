@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { contrastColor, projectColor, textOn } from './colors';
+import { closingStrip, forewordArt, monthTiles, poster, yearArt } from './mix';
 import type { App, Content, Project } from './types';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -26,6 +27,9 @@ export function boot(D: Content): App {
   const NAME = D.name || 'Georgi Kamov';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const main = $('#main');
+  /** The second design, where everything is built from shapes. */
+  const mix = D.design === 'mix';
+  document.documentElement.classList.toggle('mix', mix);
   const narrow = () => innerWidth <= 900;
   const colors = P.map((p, i) => projectColor(p.color, i));
 
@@ -49,17 +53,30 @@ export function boot(D: Content): App {
     ];
     return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${bg}"/>${shapes[(i + k) % shapes.length]}</svg>`;
   }
-  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? `<img src="${esc(src)}" alt="${esc(alt)}" decoding="async">` : art(i, k));
+  const img = (src: string, alt: string) => `<img src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
+  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? img(src, alt) : mix ? poster(i + k) : art(i, k));
   const logo = (p: Project, cls: string) => (p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc(`${p.client || p.title || 'Brand'} logo`)}"></span>` : '');
 
   /* ---------- static content ---------- */
+  if (mix) {
+    // his portrait also comes cut out of its background; any other photo fills the circle
+    const own = D.portrait === 'images/georgi.jpg';
+    const face = D.portrait ? img(own ? 'images/georgi-cutout.webp' : D.portrait, NAME).replace('<img', `<img class="${own ? 'cut' : ''}"`) : '';
+    const year = yearArt(YEAR, face || '<i></i>');
+    $('#top').innerHTML = `<div class="hero-in"><h1><span class="h-name" id="hName"></span> <span class="${year ? 'sr' : 'h-year'}" data-year></span></h1>
+      ${year ? `<div class="year" id="year" style="--n:${YEAR.length}">${year}</div>` : ''}<p class="h-tag" id="tagline"></p></div>`;
+    $('#top').insertAdjacentHTML('afterend', `<div class="quilt" id="quilt" aria-hidden="true">${monthTiles(MONTHS)}</div>`);
+    $('#close .foot').insertAdjacentHTML('beforebegin', `<div class="strip" id="strip" aria-hidden="true">${closingStrip()}</div>`);
+  }
   $$('[data-year]').forEach((el) => { el.textContent = YEAR; });
   $('#sideName').innerHTML = NAME.split(' ').map(esc).join('<br> ');
   $('#hName').textContent = NAME + (/s$/i.test(NAME) ? '’' : '’s');
   $('#tagline').innerHTML = f(D.tagline, 'A short line about the year');
-  $('#heroSq').innerHTML = photo(D.portrait, 0, 0, NAME);
-  $('#digits').innerHTML = [...YEAR].map((c) => `<span>${esc(c)}</span>`).join('');
-  $('#months').innerHTML = MONTHS.map((m, i) => `<span><i style="background:${DOTS[i % 4]}"></i>${m}</span>`).join('');
+  if (!mix) {
+    $('#heroSq').innerHTML = photo(D.portrait, 0, 0, NAME);
+    $('#digits').innerHTML = [...YEAR].map((c) => `<span>${esc(c)}</span>`).join('');
+    $('#months').innerHTML = MONTHS.map((m, i) => `<span><i style="background:${DOTS[i % 4]}"></i>${m}</span>`).join('');
+  }
   const words = [...(D.marquee?.length ? D.marquee : ['Projects', 'Workshops', 'Talks', 'Teams', 'Ideas']), YEAR];
   const mtrack = $('#mtrack');
   mtrack.innerHTML = words.map((w) => `<span>${esc(w)}<i></i></span>`).join('').repeat(4);
@@ -71,7 +88,7 @@ export function boot(D: Content): App {
     .trim().split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
   $('#sig').innerHTML = f(D.foreword?.signature, 'Signature');
   $('#sigName').textContent = `${NAME}, ${YEAR}`;
-  $('#foreSq').innerHTML = photo(D.foreword?.image, 1, 2, NAME) + (D.foreword?.image ? '' : '<span class="cap">Foreword photo</span>');
+  $('#foreSq').innerHTML = (mix && !D.foreword?.image ? forewordArt() : photo(D.foreword?.image, 1, 2, NAME)) + (D.foreword?.image ? '' : '<span class="cap">Foreword photo</span>');
 
   const numbers = (D.numbers?.length ? D.numbers : [{}, {}, {}, {}]).slice(0, 4);
   $('#numsTitle').textContent = `${YEAR} in numbers`;
@@ -171,7 +188,7 @@ export function boot(D: Content): App {
     });
     months.forEach((m, i) => { m.style.transform = `scale(${Math.max(0, back(clamp((p - .6 - i * .018) / .14))).toFixed(3)})`; });
   }
-  if (!reduce) {
+  if (!reduce && !mix) {
     const circles = $$('.hero .vc');
     const move = circles.map((c) => [gsap.quickTo(c, 'x', { duration: .9, ease: 'power3.out' }), gsap.quickTo(c, 'y', { duration: .9, ease: 'power3.out' })]);
     hero.addEventListener('pointermove', (e) => {
@@ -186,8 +203,18 @@ export function boot(D: Content): App {
     const side = $('#side');
     const from = narrow() ? { height: '100svh' } : { width: '100vw' };
     root.classList.remove('folded');
-    gsap.timeline({ onComplete: measure })
-      .from(side, { ...from, duration: .95, ease: 'expo.inOut', clearProps: 'width,height' }, .1)
+    const open = gsap.timeline({ onComplete: measure })
+      .from(side, { ...from, duration: .95, ease: 'expo.inOut', clearProps: 'width,height' }, .1);
+    if (mix) {
+      // the shapes fly in from all over and land as the year
+      const far = () => gsap.utils.random(-1, 1) * 420;
+      open.from('.year .pc', { x: far, y: far, rotate: () => gsap.utils.random([-270, -180, 180, 270]), scale: .3, transformOrigin: '50% 50%', duration: 1.25, ease: 'back.out(1.15)', stagger: { each: .035, from: 'random' } }, .55)
+        .from('.year .pc', { opacity: 0, duration: .2, stagger: { each: .02, from: 'random' } }, .5)
+        .from('.hero .h-name', { y: 40, opacity: 0, duration: .7, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, .8)
+        .from('.hero .h-tag', { y: 30, opacity: 0, duration: .7, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, 1.3);
+      return;
+    }
+    open
       .from('.hero .vc', { scale: 0, duration: 1.1, ease: 'elastic.out(1,.6)', stagger: .09, clearProps: 'scale' }, .7)
       .from('#heroSq', { scale: 0, rotate: -24, duration: .8, ease: 'back.out(1.7)', clearProps: 'transform' }, .8)
       .from('.hero-copy > *', { y: 50, opacity: 0, duration: .7, ease: 'back.out(1.6)', stagger: .1, clearProps: 'transform,opacity' }, .85);
@@ -215,13 +242,14 @@ export function boot(D: Content): App {
   const monthEls = $$('#wmonths li');
   const monthOf = (m?: string) => (m ? MONTHS.findIndex((x) => m.trim().toLowerCase().startsWith(x.toLowerCase())) : -1);
   const seeded = (i: number, k: number) => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) - .5; };
+  const tall = mix ? 1.53 : 1.24; // height of a card for its width
   let spots: { x: number; y: number; r: number; s: number }[] = [];
   let worksST: ScrollTrigger | null = null, turn = 0, target = 0, moved = 0, front = -2, drawn = -1, W = 0, H = 0;
 
   function measureWorks() {
     W = works.clientWidth; H = deck.offsetTop + deck.clientHeight;
     const low = H < 500;
-    const cw = Math.min(narrow() ? W * .78 : W * .42, (H - (low ? 104 : narrow() ? 250 : 190)) / 1.24, 560);
+    const cw = Math.min(narrow() ? W * .78 : W * .42, (H - (low ? 104 : narrow() ? 250 : 190)) / tall, 560);
     works.style.setProperty('--cw', `${cw.toFixed(0)}px`);
     // loose rows for the scattered wall, as even as they can be with the longer ones in the middle
     const perRow = low ? N : narrow() ? (N > 4 ? 3 : 2) : Math.max(3, Math.ceil(N / 2)), rows = Math.ceil(N / perRow);
@@ -229,7 +257,7 @@ export function boot(D: Content): App {
     const lens = Array<number>(rows).fill(base);
     [...lens.keys()].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid) || a - b).slice(0, N - base * rows).forEach((k) => { lens[k]++; });
     const top = low ? 120 : narrow() ? 130 : 140, gx = (W * .95) / Math.max(...lens), gy = (H - top - 16) / rows;
-    const s = Math.min(gx / (cw * 1.08), gy / (cw * 1.24 * 1.08), .8);
+    const s = Math.min(gx / (cw * 1.08), gy / (cw * tall * 1.08), .8);
     const centre = deck.offsetTop + deck.clientHeight / 2;
     spots = [];
     lens.forEach((len, row) => {
@@ -419,8 +447,13 @@ export function boot(D: Content): App {
     works.style.setProperty('--on', '#3c42b9');
     loopAt = 1; measureLoop(); addEventListener('resize', measureLoop);
   } else {
-    measureHero(); measureWorks(); renderHero(0); renderWorks(); measureLoop();
-    ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.9}`, pin: true, onUpdate: (s) => renderHero(s.progress) });
+    if (!mix) { measureHero(); renderHero(0); }
+    measureWorks(); renderWorks(); measureLoop();
+    if (mix) {
+      // the digits tumble away at their own pace, and every month tile turns half a round into place
+      gsap.to('.yd', { y: (i: number) => [-70, -190, -110, -240][i % 4], rotate: (i: number) => [-10, 7, 12, -8][i % 4], ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .5 } });
+      gsap.fromTo('#quilt svg', { rotate: (i: number) => (i % 2 ? 180 : -180) }, { rotate: 0, ease: 'power1.out', stagger: .05, scrollTrigger: { trigger: '#quilt', start: 'top 95%', end: 'bottom 97%', scrub: .6 } });
+    } else ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `+=${innerHeight * 1.9}`, pin: true, onUpdate: (s) => renderHero(s.progress) });
     if (text) {
       const ws = [...letter.children] as HTMLElement[];
       ws.forEach((w) => { w.style.opacity = '.25'; });
@@ -433,7 +466,8 @@ export function boot(D: Content): App {
     gsap.from('#closeTitle span', { yPercent: 130, rotate: 14, opacity: 0, duration: .7, ease: 'back.out(2)', stagger: .08, scrollTrigger: { trigger: '#closeTitle', start: 'top 88%' } });
     gsap.from('#contact > *', { scale: 0, duration: .55, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '#contact', start: 'top 95%' } });
     ScrollTrigger.create({ trigger: '#close', start: 'top 75%', end: 'bottom bottom', onUpdate: (s) => renderLoop(s.progress) });
-    ScrollTrigger.addEventListener('refresh', () => { measureHero(); measureWorks(); measureLoop(); measure(); });
+    if (mix) gsap.fromTo('#strip svg', { rotate: (i: number) => (i % 2 ? 270 : -270) }, { rotate: 0, ease: 'power1.out', stagger: .05, scrollTrigger: { trigger: '#close', start: 'top 60%', end: 'bottom bottom', scrub: .6 } });
+    ScrollTrigger.addEventListener('refresh', () => { if (!mix) measureHero(); measureWorks(); measureLoop(); measure(); });
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
@@ -445,7 +479,7 @@ export function boot(D: Content): App {
     const dt = Math.min(.05, ms / 1000), gap = resting() - turn;
     turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 8));
     renderWorks();
-    marqueeFrame(dt);
+    if (!mix) marqueeFrame(dt);
   });
   main.classList.add('ready');
   return { intro };

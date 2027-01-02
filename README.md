@@ -2,6 +2,18 @@
 
 A year-in-review site, live at **https://georgi-kamov.github.io**.
 
+## Two designs
+
+The site can wear one of two designs, with the same text and photos in both:
+
+- **main:** his square photo with circles behind it, which burst open into the year.
+- **mix:** the year built from shapes with his photo in the zero, a tile for every month, and poster cards.
+
+Switch between them in edit mode, in the **Design** tab. That changes only your own browser.
+To change it for everyone, set `"design"` in `public/content.js` to `"main"` or `"mix"`
+(Export content.js includes your choice). Adding `?design=mix` or `?design=main` to the
+site's address shows a design without changing anything.
+
 ## Filling it in
 
 All text and photo paths live in **`public/content.js`**. Edit it right here on GitHub
@@ -22,8 +34,8 @@ and goes live about a minute later. Empty fields (`""`) show as soft placeholder
 - **Months:** write a project's `month` as a month name ("March", "Mar 2026"),
   and it lights up in the row of months above the deck (on wide screens).
 
-**Edit mode:** open the site and press **Alt+E** to edit everything on the page
-(add `?edit` to the address to see the hint). Changes stay in that browser until you
+**Edit mode:** open the site and press **Alt+E** to edit everything on the page.
+On a phone, add `?edit` to the address instead. Changes stay in that browser until you
 press **Export content.js** and upload that file to `public/content.js`.
 
 ## The look
@@ -41,6 +53,9 @@ The overlapping circles come from his design thinking slides. The colours are va
    and a circle of the next project's colour fills the screen. "Open" shows the project's folder with its photos and story.
 4. **Numbers:** overlapping circles roll in and count up.
 5. **Contact:** a paper plane loops past the contact buttons.
+
+In the mix design the shapes of the year fly together when the page opens and tumble away as you scroll,
+and the month tiles turn into place. Its drawings are in `src/mix.ts` and its styles in `src/styles/mix.css`.
 
 The small paper plane in the side panel (the top bar on phones) shows how far down the page you are.
 
