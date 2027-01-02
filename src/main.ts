@@ -3,4 +3,4 @@ import './styles/editor.css';
 
 import { start } from './editor';
 
-start();
+start().catch((e) => { document.getElementById('load')?.remove(); throw e; });
