@@ -20,11 +20,11 @@
   An SVG or a PNG with a transparent background works best. Leave it ""
   for no logo.
 
-  The site has three designs. "design" picks the one everyone sees:
+  The site has five designs. "design" picks the one everyone sees:
   "first" is the calm one with the works wheel, "main" is the photo with
-  circles, "mix" is the year built from shapes. To look at another one
-  without changing anything, add ?design=main (or first, or mix) to the
-  site's address.
+  circles, "mix" is the year built from shapes, "journey" is the transit
+  map, "line" is drawn in one long line. To look at another one without
+  changing anything, add e.g. ?design=journey to the site's address.
 
   Add or remove projects by copying or deleting a { ... } block below.
 

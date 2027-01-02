@@ -80,13 +80,16 @@ section,.marq{position:relative;z-index:1}
 
 /* ---------- soft light (calm, no liquid) ---------- */
 /* Works: a blurred aura behind the wheel that eases to the front project's colour */
-.waura{position:absolute;left:50%;top:50%;width:min(110vmin,1200px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--aura,#8a6a58),transparent);opacity:.42;filter:blur(30px);pointer-events:none;transition:background 1.2s ease;animation:breathe 9s ease-in-out infinite}
+.waura{position:absolute;left:50%;top:50%;width:min(110vmin,1200px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--aura,#8a6a58),color-mix(in srgb,var(--aura,#8a6a58) 48%,transparent) 50%,color-mix(in srgb,var(--aura,#8a6a58) 12%,transparent) 82%,transparent);opacity:.42;pointer-events:none;transition:background 1.2s ease;animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
 /* Contact: two slow, soft pools of warm light drifting over the olive */
 .close{overflow:hidden}
-.close::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(40% 35% at 20% 30%,rgba(176,96,63,.32),transparent 70%),radial-gradient(45% 40% at 80% 70%,rgba(214,198,171,.16),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
-@keyframes drift{0%{transform:translate(-4%,-3%) rotate(0deg)}100%{transform:translate(5%,4%) rotate(6deg)}}
+.close::before,.close::after{content:"";position:absolute;pointer-events:none;will-change:transform;animation:drift 26s ease-in-out infinite alternate}
+.close::before{left:-20%;top:-8%;width:78%;height:70%;background:radial-gradient(closest-side,rgba(176,96,63,.32),transparent)}
+.close::after{left:48%;top:38%;width:88%;height:80%;background:radial-gradient(closest-side,rgba(214,198,171,.16),transparent);animation-name:drift2}
+@keyframes drift{0%{transform:translate(-6%,-5%)}100%{transform:translate(9%,8%)}}
+@keyframes drift2{0%{transform:translate(4%,6%)}100%{transform:translate(-7%,-6%)}}
 .close-in{position:relative;z-index:1}
 /* Foreword: a faint warm wash behind the arch */
 .fore{background:radial-gradient(60% 50% at 18% 45%,rgba(176,96,63,.10),transparent 70%),var(--bone)}
-@media(prefers-reduced-motion:reduce){.waura,.close::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.waura,.close::before,.close::after{animation:none}}

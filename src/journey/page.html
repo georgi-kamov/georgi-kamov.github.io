@@ -1,0 +1,41 @@
+<header class="bar" id="bar">
+  <button class="bar-name" id="barName" data-to="top" aria-label="Back to top"></button>
+  <nav aria-label="Site">
+    <button data-to="fore" style="--c:var(--orange)"><i></i>Foreword</button>
+    <button data-to="works" style="--c:var(--yellow)"><i></i>Works</button>
+    <button data-to="nums" style="--c:var(--peri)"><i></i>Numbers</button>
+    <button data-to="close" style="--c:var(--mint)"><i></i>Contact</button>
+  </nav>
+</header>
+<main id="main">
+  <svg class="route" id="route" aria-hidden="true"><g id="lines"></g><g id="track"></g><g id="stops"></g></svg>
+  <div class="train" id="train" aria-hidden="true"><i></i><i></i><i></i></div>
+  <section class="hero" id="top">
+    <div class="hero-txt" id="heroTxt"><h1><span id="hName"></span> <span class="yr" id="hYear"></span></h1><p class="tag" id="tagline"></p></div>
+    <div class="hub" id="hub"></div>
+  </section>
+  <section class="fore" id="fore">
+    <div class="fore-copy"><h2 id="foreTitle">Foreword</h2><p class="letter" id="letter"></p><p class="sig" id="sig"></p></div>
+    <div class="fore-pic" id="forePic"></div>
+  </section>
+  <section class="works" id="works" aria-labelledby="worksTitle">
+    <h2 id="worksTitle">Works</h2>
+    <div class="stations" id="stations"></div>
+  </section>
+  <section class="nums" id="nums">
+    <h2 id="numsTitle"></h2>
+    <div class="board" id="board"></div>
+  </section>
+  <section class="close" id="close">
+    <svg class="ends" id="ends" viewBox="0 0 1280 620" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g fill="none" stroke-width="24" stroke-linejoin="round">
+        <path pathLength="1" stroke="#fff" d="M1700 90H1010Q985 90 967 108L846 229Q828 247 828 272V900"/>
+        <path pathLength="1" stroke="#ffc62e" d="M1700 130H1026Q1002 130 985 147L884 248Q868 264 868 288V900"/>
+        <path pathLength="1" stroke="#3c42b9" d="M1700 170H1042Q1018 170 1001 187L924 264Q908 280 908 304V900"/>
+      </g>
+      <g id="endHub"><circle cx="868" cy="424" r="74" fill="#fff" stroke="#14163f" stroke-width="22"/><g transform="translate(832 388) scale(1.5)"><path d="M3 22 45 4 31 43 21 29z" fill="#e84125"/><path d="M45 4 21 29l-1 13 5-8z" fill="#ffc62e"/></g></g>
+    </svg>
+    <div class="close-txt"><h2 id="closeTitle"></h2><div class="contact" id="contact"></div></div>
+  </section>
+  <footer class="foot" id="foot"></footer>
+</main>

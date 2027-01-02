@@ -7,6 +7,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { restStops, sideways } from '../steps';
 
 export function boot(D, hooks = {}){
 const P = (D.projects && D.projects.length) ? D.projects : [{}];
@@ -44,7 +45,7 @@ const splitChars = w => [...w].map(ch => `<span class="c">${ch === ' ' ? '&nbsp;
 const [first, ...rest] = NAME.split(' ');
 $('#h1').textContent = NAME + ', ' + YR;
 $('#navyr').textContent = YR; $('#yy').textContent = YR.slice(-2);
-$('#hyr').textContent = 'Yearbook ' + YR; $('#hbig').textContent = YR;
+$('#hyr').textContent = 'Yearbook ' + YR; $('#hbig').innerHTML = ['b1', 'b2', 'b3', 'b4'].map(c => `<b class="${c}">${esc(YR)}</b>`).join('');
 $('#tagline').innerHTML = f(D.tagline, 'A short line about the year');
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 $('#ruler').innerHTML = MON.map(m => `<span><i></i><em>${m}</em><em class="s">${m[0]}</em></span>`).join('') + '<b class="ruler-fill"></b>';
@@ -190,14 +191,16 @@ function renderHero(p){
     el.style.clipPath = he >= 1 ? 'inset(50% 50%)' : `inset(${top.toFixed(1)}px ${side}px ${bot}px ${side}px round ${rr}px ${rr}px 20px 20px)`;
     el.firstChild.style.transform = `translateY(${(-he * 8).toFixed(2)}%)`;
   });
-  /* 3. what's left blurs out to a blank page */
-  const vo = so(clamp((p - .26) / .22, 0, 1)); $('#hveil').style.opacity = vo.toFixed(3); $('#hveil').style.visibility = vo > 0 ? 'visible' : 'hidden';
-  $('#hblank').style.opacity = so(clamp((p - .44) / .16, 0, 1)).toFixed(3);
+  /* 3. what's left fades out to a blank page */
+  $('#hblank').style.opacity = so(clamp((p - .3) / .22, 0, 1)).toFixed(3);
   /* 4. 2026 comes into focus */
   const bg = so(clamp((p - .46) / .4, 0, 1));
   const big = $('#hbig');
-  big.style.opacity = clamp(bg * 1.6, 0, 1).toFixed(3);
-  big.style.filter = bg >= 1 ? 'none' : `blur(${((1 - bg) * 28).toFixed(1)}px)`;
+  const sharp = bg * 3, seen = clamp(bg * 1.6, 0, 1); // 0 is the softest copy, 3 the sharp one
+  [...big.children].forEach((el, i) => {
+    const o = bg > 0 ? seen * clamp(2 - Math.abs(sharp - i) * 2, 0, 1) : 0;
+    el.style.opacity = o.toFixed(3); el.style.visibility = o > 0 ? 'visible' : 'hidden';
+  });
   big.style.transform = `translate(-50%,-50%) scale(${lerp(1.08, 1, bg).toFixed(4)})`;
   $('#hfoot').style.opacity = clamp(1 - p * 5, 0, 1).toFixed(3);
   const ep = so(clamp((p - .72) / .26, 0, 1));
@@ -207,21 +210,31 @@ function renderHero(p){
 }
 
 /* ---------- marquee driven by scroll velocity ---------- */
-let mX = 0, mVel = 0, lastY = scrollY;
+let mX = 0, mVel = 0, lastY = scrollY, loopW = 0, loop2 = 0, marqOn = false;
+const measureMarq = () => { loopW = mtrack.scrollWidth / 4; loop2 = mtrack2.scrollWidth / 6; };
+new IntersectionObserver(es => { marqOn = es[0].isIntersecting; }, {rootMargin: '80px'}).observe(mtrack.parentElement);
 function marqFrame(){
   const v = lenis ? lenis.velocity : (scrollY - lastY); lastY = scrollY;
+  if (!marqOn) return;
   mVel += (v - mVel) * .1;
   mX -= (reduce ? 0 : 1.1) + Math.abs(mVel) * .5;
-  const loopW = mtrack.scrollWidth / 4; if (loopW && -mX > loopW) mX += loopW;
+  if (loopW && -mX > loopW) mX += loopW;
   mtrack.style.transform = `translateX(${mX.toFixed(1)}px) skewX(${clamp(-mVel * .5, -14, 14).toFixed(2)}deg)`;
-  const loop2 = mtrack2.scrollWidth / 6; let x2 = (-mX * .7) % (loop2 || 1) - loop2;
+  let x2 = (-mX * .7) % (loop2 || 1) - loop2;
   mtrack2.style.transform = `translateX(${x2.toFixed(1)}px)`;
 }
 
 /* ---------- custom cursor ---------- */
 const cur = $('#cur'), curR = $('#curR');
-let kx = -100, ky = -100, rx = -100, ry = -100;
-addEventListener('pointermove', e => { kx = e.clientX; ky = e.clientY; });
+let kx = -100, ky = -100, rx = -100, ry = -100, curOn = true;
+const wake = () => { curOn = true; };
+addEventListener('pointermove', e => { kx = e.clientX; ky = e.clientY; wake(); }, {passive: true});
+addEventListener('scroll', wake, {passive: true});
+const darkUnder = () => {
+  if (!modal.hidden) return true;
+  const s = [...document.querySelectorAll('.hero,.marq,.works,.close')].find(el => { const r = el.getBoundingClientRect(); return r.top <= ky && r.bottom > ky; });
+  return !!s && (!s.classList.contains('hero') || B.r > 12);
+};
 document.addEventListener('pointerover', e => {
   const t = e.target.closest('a,button,[data-cursor]');
   curR.classList.toggle('big', !!t && !!t.dataset.cursor);
@@ -229,7 +242,10 @@ document.addEventListener('pointerover', e => {
   curR.classList.toggle('hide', !!e.target.closest('.hero') || !!e.target.closest('#modal') || !!e.target.closest('#ed'));
 });
 function curFrame(){
+  if (touch || !curOn) return;
+  const light = darkUnder(); cur.classList.toggle('light', light); curR.classList.toggle('light', light);
   rx += (kx - rx) * .16; ry += (ky - ry) * .16;
+  if (Math.abs(kx - rx) + Math.abs(ky - ry) < .1 && !(B.hover && heroP < .5)) curOn = false;
   cur.style.transform = `translate(${kx}px,${ky}px)`;
   curR.style.transform = `translate(${rx.toFixed(1)}px,${ry.toFixed(1)}px)`;
 }
@@ -292,8 +308,7 @@ function renderWheel(){
 }
 function wheelLoop(){
   const gap = target - turn;
-  turn = Math.abs(gap) < 0.0005 ? target : turn + gap * (reduce ? 1 : 0.12);
-  renderWheel();
+  if (gap){ turn = Math.abs(gap) < 0.0005 ? target : turn + gap * (reduce ? 1 : 0.12); renderWheel(); }
   requestAnimationFrame(wheelLoop);
 }
 const wheelY = i => wheelST ? wheelST.start + (wheelST.end - wheelST.start) * ((i + 1) / N) : 0;
@@ -317,10 +332,28 @@ function countUp(){
 /* ---------- frosted folder ---------- */
 const modal = $('#modal'), folder = $('#folder'), fcover = $('#fcover'), prints = $('#prints'), clip = $('#clip');
 let openI = -1, ftl = null, lastFocus = null;
+/* the photo behind the folder is drawn very small and stretched, which looks blurred and costs nothing to keep on screen */
+function softPhoto(src){
+  const c = document.createElement('canvas'), im = new Image(); c.width = 24; c.height = 16;
+  $('#mbg').replaceChildren(c);
+  im.onload = () => {
+    const k = Math.max(24 / im.width, 16 / im.height), w = im.width * k, h = im.height * k, g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    // halve it step by step so every pixel counts
+    let from = im, fw = im.width, fh = im.height;
+    while (fw > w * 2){ const t = document.createElement('canvas'); t.width = fw = Math.ceil(fw / 2); t.height = fh = Math.ceil(fh / 2); t.getContext('2d').drawImage(from, 0, 0, fw, fh); from = t; }
+    g.drawImage(from, (24 - w) / 2, (16 - h) / 2, w, h);
+    // and grow it again the same way, so no pixel edges show
+    let small = c;
+    for (const k of [2, 4, 8]){ const t = document.createElement('canvas'); t.width = 24 * k; t.height = 16 * k; const q = t.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(small, 0, 0, t.width, t.height); small = t; }
+    c.replaceWith(small);
+  };
+  im.src = src;
+}
 function fillFolder(i){
   const p = P[i] || {};
   const bg = p.cover || (p.images || [])[0];
-  $('#mbg').innerHTML = bg ? `<img src="${esc(bg)}" alt="">` : `<div class="art" style="background:${art(i)}"></div>`;
+  if (bg) softPhoto(bg); else $('#mbg').innerHTML = `<div class="art" style="background:${art(i)}"></div>`;
   fcover.innerHTML = `<div class="lbl">${logoHTML(p, 'sm')}<b class="${p.title ? '' : 'ph'}">${esc(p.title || 'Project title')}</b>${esc(NAME)} · ${esc(YR)}</div><div class="big">${two(i)}</div>`;
   prints.innerHTML = [0, 1, 2].map(k => `<div class="print">${coverHTML(i, k, false)}<small>${(p.images || [])[k] ? '' : 'Photo ' + (k + 1)}</small></div>`).join('');
   $('#sheet').innerHTML = `<div class="n">Project ${two(i)}</div><div class="st">${f(p.title, 'Project title', 'h3')}${logoHTML(p, 'md')}</div><dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p')}<div class="imp"><span class="v">${p.number ? esc(p.number) : '00'}</span>${f(p.numberLabel, 'One number that shows the impact', 'span', 'k')}</div>`;
@@ -392,12 +425,15 @@ navColour();
 addEventListener('scroll', navColour, {passive: true});
 
 /* ---------- wire up ---------- */
-function layout(){ sizeWheel(); }
+function layout(){ sizeWheel(); measureMarq(); }
+document.fonts.ready.then(measureMarq);
 layout();
 if (hasG){
   ScrollTrigger.create({trigger: '#top', start: 'top top', end: () => '+=' + innerHeight * 2, pin: true, scrub: true, onUpdate: s => renderHero(s.progress)});
   ScrollTrigger.create({trigger: '#letter', start: 'top 80%', end: 'bottom 45%', scrub: true, onUpdate: s => renderLetter(s.progress)});
-  wheelST = ScrollTrigger.create({trigger: '#works', start: 'top top', end: () => '+=' + innerHeight * (N * 0.6 + 0.8), pin: true, onUpdate: s => { target = s.progress * N; }});
+  wheelST = ScrollTrigger.create({trigger: '#works', start: 'top top', end: () => '+=' + clamp(innerHeight * .42, 240, 440) * N, pin: true, onUpdate: s => { target = s.progress * N; }});
+  if (lenis) restStops(lenis, () => [wheelST.start, ...P.map((_, i) => wheelY(i))]);
+  sideways($('#works'), () => wheelST.isActive && turn > .9 && modal.hidden, by => scrollToY(wheelY(clamp(frontI + by, 0, N - 1))));
   ScrollTrigger.create({trigger: '#ngrid', start: 'top 80%', once: true, onEnter: countUp});
   ScrollTrigger.create({trigger: '#close', start: 'top 80%', end: () => 'bottom bottom', scrub: true, onUpdate: s => renderClose(s.progress)});
   if (!reduce){
@@ -411,7 +447,10 @@ if (hasG){
 }
 renderHero(0); renderWheel(); wheelLoop();
 let lastT = performance.now();
-function frame(now){ const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; heroFrame(dt); marqFrame(); curFrame(); requestAnimationFrame(frame); }
+let heroOn = true;
+new IntersectionObserver(es => { heroOn = es[0].isIntersecting; }).observe(hero);
+/* the ink spot is drawn only while it can be seen */
+function frame(now){ const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; if (B.intro || (heroOn && (heroP < .5 || B.r > .6))){ heroFrame(dt); nav.classList.toggle('over', !B.intro && B.r > 2 && B.y - B.r * 1.25 < 76); } marqFrame(); curFrame(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); hasG && ScrollTrigger.refresh(); renderHero(heroP); }, 150); });
 return {scrollToY, intro: heroIntro, lenis, projects: P, name: NAME, year: YR};

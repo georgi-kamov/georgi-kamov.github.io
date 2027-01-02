@@ -31,7 +31,7 @@
   var d = new URLSearchParams(location.search).get('design');
   try { d = d || localStorage.getItem('gk-yearbook-design'); } catch (e) {}
   d = d || (window.YEARBOOK || {}).design;
-  document.documentElement.style.background = d === 'main' || d === 'mix' ? '#3c42b9' : '#1f1e1b';
+  document.documentElement.style.background = { main: '#3c42b9', mix: '#3c42b9', journey: '#fff', line: '#fff' }[d] || '#1f1e1b';
 })();
 </script>
 <script type="module" src="/src/main.ts"></script>
