@@ -13,6 +13,7 @@ and goes live about a minute later. Empty fields (`""`) show as soft placeholder
   `foreword.image`, and each project has `images: [...]` for its folder and an optional `cover`
   photo for its card in the works deck (without it, the first image is used).
   Photos around 1800px on the long side look sharp without being heavy.
+- **Link preview:** `public/images/share.jpg` (1200 × 630) is the picture shown when the site's link is shared.
 - **Projects:** copy or delete a `{ ... }` block. The background behind a project picks
   a colour by itself. To choose your own, add e.g. `color: "#e84125"`.
 - **Brand logos:** `logo: "images/brand-logo.svg"` on a project shows the logo in the top
