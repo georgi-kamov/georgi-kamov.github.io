@@ -2,17 +2,21 @@
 
 A year-in-review site, live at **https://georgi-kamov.github.io**.
 
-## Three designs
+## Five designs
 
-The site can wear one of three designs, with the same text and photos in all of them:
+The site can wear one of five designs, with the same text and photos in all of them:
 
 - **first** (the one visitors see now): warm paper, his name in large outlined letters with an ink spot that follows
   the pointer, the works on a turning wheel and frosted folders.
 - **main:** his round photo with circles behind it, which burst open into the year.
 - **mix:** the year built from shapes with his photo filling the zero, a tile for every month, and poster cards.
+- **journey:** the year as a transit map. His portrait is the main station, and a small train rides past the months
+  and every project as you scroll.
+- **line:** one long line that writes 2026, goes around his portrait, sketches every project and flies off as a paper plane.
+  A `year` other than 2026 is set in type, with the line running under it.
 
 Switch between them in edit mode, in the **Design** tab. That changes only your own browser.
-To change it for everyone, set `"design"` in `public/content.js` to `"first"`, `"main"` or `"mix"`
+To change it for everyone, set `"design"` in `public/content.js` to `"first"`, `"main"`, `"mix"`, `"journey"` or `"line"`
 (Export content.js includes your choice). Adding `?design=main`, or one of the others, to the
 site's address shows a design without changing anything.
 
@@ -65,7 +69,9 @@ The small paper plane in the side panel (the top bar on phones) shows how far do
 ## Code
 
 `src/first/` holds the first design. `src/modern.ts` opens main and mix, which share `src/modern.html`, `src/site.ts`
-and `src/styles/site.css`. Edit mode (`src/editor.ts`) picks the design and loads only the files it needs.
+and `src/styles/site.css`. `src/journey/` and `src/line/` hold the two newest ones. They share `src/shell.ts` (content, menu, contact)
+and `src/styles/base.css`. The project folder in every design except first is `src/folder.ts`, and the sample drawings are in `src/art.ts`.
+Edit mode (`src/editor.ts`) picks the design and loads only the files it needs.
 
 Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling. Fonts are self-hosted and include Cyrillic.
 `src/steps.ts` makes a pinned scene rest on whole steps, one project at a time.

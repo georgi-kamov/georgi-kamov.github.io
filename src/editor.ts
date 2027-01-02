@@ -7,6 +7,7 @@
   Ported from the first version, so it is left untyped.
 */
 import { AUTO as BRIGHT, FIRST_AUTO } from './colors';
+import { heroLine } from './line/drawings';
 import { yearArt } from './mix';
 
 /* ---------- content loading + Alt+E edit mode ---------- */
@@ -17,6 +18,8 @@ const DESIGNS = [
   {id: 'first', name: 'First', about: 'Calm and warm. His name in large outlined letters with an ink spot that follows the pointer, and the works on a turning wheel.', photo: 'the arch between his names', open: () => import('./first')},
   {id: 'main', name: 'Main', about: 'His round photo with circles behind it. The circles burst open into the year.', photo: 'the circle beside your name', open: () => import('./modern')},
   {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.', photo: 'the inside of the zero', open: () => import('./modern')},
+  {id: 'journey', name: 'Journey map', about: 'The year as a transit map. His portrait is the main station, and a little train rides past the months and every project.', photo: 'the main station', open: () => import('./journey')},
+  {id: 'line', name: 'One line', about: 'A single line writes 2026, goes around his portrait, sketches every project and flies off as a paper plane.', photo: 'the circle the line goes around', open: () => import('./line')},
 ];
 const designOf = o => (DESIGNS.find(d => d.id === (o && o.design)) || DESIGNS[0]).id;
 const designInfo = o => DESIGNS.find(d => d.id === designOf(o));
@@ -47,7 +50,7 @@ export async function start(){
   if (designOf(D) === 'first') AUTO = FIRST_AUTO;
   ED.app = (await designInfo(D).open()).open(D, document.getElementById('page'));
   document.documentElement.style.background = '';
-  document.querySelector('meta[name=theme-color]').content = designOf(D) === 'first' ? '#1f1e1b' : '#3c42b9';
+  document.querySelector('meta[name=theme-color]').content = {first: '#1f1e1b', journey: '#14163f', line: '#ffffff'}[designOf(D)] || '#3c42b9';
   const y = ss.get('gk-y'); if (y){ ss.del('gk-y'); setTimeout(() => scrollTo(0, +y), 60); }
   const tab = ss.get('gk-tab'); if (tab){ ss.del('gk-tab'); ED.tab = tab; }
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -207,8 +210,10 @@ function showTab(id){
   });
 }
 /** A small drawing of each design's first screen. It holds no text from the page. */
-const thumb = id => '<span class="thumb ' + id + '" aria-hidden="true"><i class="bar"></i>' + (id === 'mix'
+const thumb = id => '<span class="thumb ' + id + '" aria-hidden="true">' + (id === 'main' || id === 'mix' ? '<i class="bar"></i>' : '') + (id === 'mix'
   ? '<span class="year">' + yearArt('2026', '<i></i>') + '</span>'
+  : id === 'journey' ? '<svg viewBox="0 0 220 100"><g fill="none" stroke-width="5" stroke-linejoin="round"><path d="M-5 63H64L90 36H240" stroke="#3c42b9"/><path d="M150 42V-5" stroke="#7ed8b9"/><path d="M150 42L172 64H240" stroke="#ffc62e"/><path d="M-5 71H67L94 43H150V76L140 86H26L16 96V110" stroke="#e84125"/></g><circle cx="150" cy="42" r="23" fill="#ffc62e" stroke="#14163f" stroke-width="6"/><g fill="#fff" stroke="#14163f" stroke-width="2"><circle cx="20" cy="67" r="3.4"/><circle cx="44" cy="67" r="3.4"/><circle cx="60" cy="86" r="3.4"/><circle cx="100" cy="86" r="3.4"/><circle cx="200" cy="64" r="3.4"/></g></svg>'
+  : id === 'line' ? '<svg viewBox="0 0 220 100"><circle cx="172" cy="46" r="27" fill="#ffc62e"/><path d="' + heroLine(true, true, 60) + '" transform="translate(6 2) scale(.163)" fill="none" stroke="#3c42b9" stroke-width="15" stroke-linecap="round"/></svg>'
   : id === 'first' ? '<em class="n1">Georgi</em><em class="n2">Kamov</em><i class="ar"></i><i class="ink"></i>'
   : '<b>2026</b><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="sq1"></i>') + '</span>';
 function buildDesigns(){
@@ -251,7 +256,7 @@ function rebuildBody(){
       h('div', {class: 'two'}, field('Name', W, 'name'), field('Year', W, 'year')),
       field('Tagline', W, 'tagline'),
       h('p', {class: 'hint', text: 'Hero photo (' + designInfo(W).photo + ')'}), portBox,
-      h('label', {}, 'Words in the scrolling band' + (designOf(W) === 'mix' ? ', shown in the other designs' : '') + ' (comma separated)', marq)),
+      h('label', {}, 'Words in the scrolling band' + (['first', 'main'].includes(designOf(W)) ? '' : ', shown only in First and Main') + ' (comma separated)', marq)),
     h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
     h('details', {open: ''}, h('summary', {text: 'Projects (' + (W.projects || []).length + ')'}), projBox),
     h('details', {}, h('summary', {text: 'Year in numbers'}), nums),

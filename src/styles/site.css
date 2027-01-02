@@ -109,12 +109,6 @@ html.folded .side{width:100vw}
 .windex button{max-width:min(12vw,200px);min-height:38px;padding:4px 0;border:0;background:none;font:500 17px/1.25 var(--head);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform-origin:right;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
 .windex button:hover{text-decoration:underline;text-underline-offset:4px}
 .windex .on{opacity:1;font-weight:700;transform:scale(1.2)}
-.plogo{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;padding:10px 14px;border-radius:3px}
-.plogo img{width:auto;object-fit:contain}
-.plogo.on-card{position:absolute;top:0;right:0;border-radius:0 0 0 3px}
-.plogo.on-card img{height:clamp(34px,3.4vw,52px);max-width:180px}
-.plogo.in-sheet{padding:0}
-.plogo.in-sheet img{height:clamp(40px,4vw,60px);max-width:190px}
 
 /* numbers */
 .venn{display:flex;justify-content:center;align-items:flex-start;margin-top:clamp(40px,8vh,90px);isolation:isolate}
@@ -137,37 +131,6 @@ html.folded .side{width:100vw}
 .loop #loopP{opacity:.6}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;padding-block:34px calc(34px + env(safe-area-inset-bottom,0px));background:var(--grey);color:var(--mute);font-size:16px}
 .foot a{color:var(--indigo)}
-
-/* project folder */
-.modal[hidden]{display:none}
-.modal{position:fixed;inset:0;z-index:100;color:var(--on)}
-.mbg,.mbg i{position:absolute;inset:0}
-.mbox{position:absolute;inset:0;overflow:hidden auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(30px,6vw,110px);align-items:center;align-content:center;padding:calc(84px + env(safe-area-inset-top,0px)) max(6vw,20px) 50px;max-width:1440px;margin:0 auto}
-.stagef{display:grid;place-items:center;min-height:min(66vh,600px)}
-.folder{position:relative;width:min(380px,30vw);aspect-ratio:1;perspective:1200px;--fc:#ffc62e}
-.fback{position:absolute;inset:0;background:var(--fc);border-radius:0 6px 6px 6px}
-.fback::before{content:"";position:absolute;left:0;top:-26px;width:42%;height:27px;background:var(--fc);border-radius:6px 6px 0 0}
-.fback::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12);border-radius:inherit}
-.prints{position:absolute;inset:6%}
-.print{position:absolute;inset:0;background:#fff;padding:10px 10px 34px;box-shadow:0 2px 0 rgba(29,33,96,.2);cursor:pointer}
-.print>div{height:100%;overflow:hidden}
-.print small{position:absolute;left:12px;bottom:8px;font:500 14px/1 var(--head);color:var(--mute)}
-.fcover{position:absolute;inset:0;z-index:9;background:var(--fc);color:var(--fon);border-radius:0 6px 6px 6px;padding:28px;transform-origin:50% 100%;display:flex;align-items:flex-end}
-.fcover b{display:block;font:700 30px/1.1 var(--head)}
-.fcover small{display:block;margin-top:6px;font-size:16px}
-.sheet{background:#fff;color:var(--ink);padding:clamp(24px,3vw,48px)}
-.st{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.sheet h3{font-size:clamp(32px,3.4vw,54px);line-height:1.08;color:var(--indigo);overflow-wrap:anywhere}
-.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:22px 0}
-.sheet dt{font-weight:700}.sheet dd{margin:0}
-.story{margin:0 0 24px;white-space:pre-line;text-wrap:pretty}
-.imp b{display:block;font-size:clamp(44px,4.4vw,68px);line-height:1.1;color:var(--coral)}
-.print:last-child small{left:auto;right:12px}
-.mnav span{align-self:center;margin-right:8px;font:600 18px/1 var(--head);font-variant-numeric:tabular-nums}
-.mnav{position:absolute;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));right:max(3vw,16px);display:flex;gap:10px}
-.mnav button{width:50px;height:50px;border:0;border-radius:3px;background:var(--indigo);color:#fff;font-size:20px;line-height:1;transition:background-color .2s,color .2s}
-.mnav button:hover{background:#fff;color:var(--indigo)}
-.modal :focus-visible{outline-color:#fff;box-shadow:0 0 0 7px var(--indigo)}
 
 /* tablets and phones: the side panel becomes a top bar, the plane flies left to right */
 @media(max-width:900px){
@@ -199,10 +162,6 @@ html.folded .side{width:100vw}
   .num{flex:0 0 52.5%;margin-inline:-1.5%}.num:nth-child(even){margin-top:0}.num:nth-child(n+3){margin-top:-4%}
   .cta{padding-block:110px 230px}.cta h2{max-width:none}
   .foot{padding-block:28px;flex-direction:column}
-  .mbox{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:start;gap:20px;padding-inline:20px}
-  .stagef{min-height:0;padding:70px 0 50px}
-  .folder{width:min(250px,54vw)}
-  .mnav{left:20px;right:20px;justify-content:flex-end}
 }
 
 /* phones on their side */

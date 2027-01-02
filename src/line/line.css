@@ -1,0 +1,108 @@
+/* The line design: white space, one indigo line and patches of colour. The drawings are in src/line/drawings.ts */
+:root{--ink:#1d2160;--head:"Albert Sans Variable","Albert Sans","Avenir Next",sans-serif}
+body{background:#fff;color:var(--indigo);font:19px/1.5 var(--head)}
+h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.03}
+.bar{background:#fff;min-height:70px}
+.bar-name{font-size:23px;font-weight:600}
+.bar nav{gap:32px}
+.bar nav button{font-size:18px;font-weight:500;text-decoration:underline transparent 3px;text-underline-offset:8px;transition:text-decoration-color .25s}
+.bar nav button:hover{text-decoration-color:var(--peri)}
+.bar nav [aria-current]{text-decoration-color:var(--yellow)}
+
+.ink{display:block;width:100%;overflow:visible}
+.ink path[pathLength]{fill:none;stroke:var(--indigo);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+/* the colour lands beside the line, and slides into place under the pointer */
+.fill{transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+html:not(.still) :is(.cell,.fore-pic,.close):not(.in) .fill{opacity:0;transform:translate(26px,10px)}
+.card:hover .fill{transform:translate(-9px,-5px)}
+
+.hero{padding:clamp(18px,4.5vh,50px) 0 clamp(60px,10vh,110px);overflow-x:clip}
+.hero h1{padding:0 5%;font-size:clamp(42px,5.2vw,86px)}
+.stage{position:relative;width:min(100%,calc((100svh - 190px)*1.78),1700px);margin:0 auto;aspect-ratio:1280/720}
+#heroInk{position:absolute;inset:0;height:100%}
+#heroInk path{stroke-width:11}
+.face{position:absolute;left:65.16%;top:16.11%;width:30.62%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--yellow)}
+.face .cut{position:absolute;left:-3%;bottom:-3%;width:106%;max-width:none;height:auto}
+.written{position:absolute;left:5%;top:24%;font-size:min(20vw,35svh);font-weight:200;line-height:1;letter-spacing:-.06em}
+.tag{position:absolute;left:17%;top:86.5%;font-size:clamp(18px,1.75vw,26px);opacity:0;transition:opacity .8s}
+.done .tag,.still .tag{opacity:1}
+
+.fore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(40px,6vw,100px);align-items:end;padding:clamp(50px,9vh,100px) 5% clamp(70px,12vh,130px);overflow-x:clip}
+.fore-pic{position:relative;max-width:560px}
+.fore-pic .ink path[pathLength]{stroke-width:8}
+.fore-pic .print{position:absolute;left:17.5%;top:6%;width:65%;height:68%;z-index:0}
+.fore-pic .ink{position:relative}
+.fore-pic .print+.ink .fill{display:none}
+.cap{position:absolute;left:18%;bottom:-2%;font-size:16px;font-weight:500}
+.fore-copy{position:relative;padding-bottom:clamp(70px,9.4vw,150px)}
+h2{font-size:clamp(50px,6.2vw,98px)}
+.letter{margin-top:26px;font-size:clamp(21px,2vw,30px);line-height:1.5;max-width:30em;color:var(--ink)}
+.sig{margin-top:26px;font-size:21px;font-weight:600;color:var(--orange)}
+
+.works{padding:40px 0 clamp(80px,13vh,140px);overflow-x:clip}
+.works h2,.nums h2{padding:0 5% clamp(40px,7vh,70px)}
+.works h2{font-size:clamp(64px,8.8vw,136px)}
+.cells{display:flex;flex-wrap:wrap;row-gap:60px}
+.cell{flex:0 0 25%}
+.cell .ink path[pathLength]{vector-effect:none}
+.pic{position:relative}
+.round{position:absolute;left:18.75%;top:10.3%;width:62.5%;aspect-ratio:1;border-radius:50%;overflow:hidden}
+.round img{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.card:hover .round img{transform:scale(1.06)}
+.cell-txt{padding:10px 12px 0 20%}
+.card h3{font-size:clamp(20px,1.95vw,30px);line-height:1.15;font-weight:500}
+.card p{margin-top:5px;font-size:17px}
+.card:hover h3 button{text-decoration:underline 3px var(--yellow);text-underline-offset:7px}
+/* fill the last row, whatever the number of projects */
+.spare{display:none}
+.cell:nth-child(4n+1 of .card):nth-last-child(1 of .card)~.spare,
+.cell:nth-child(4n+2 of .card):nth-last-child(1 of .card)~.spare:not([style*="2"]),
+.cell:nth-child(4n+3 of .card):nth-last-child(1 of .card)~.spare[style*="0"]{display:block}
+
+.nums{padding:40px 0 clamp(90px,15vh,160px);overflow-x:clip}
+.num{position:relative;container-type:inline-size}
+.num-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:calc(var(--dy)*1cqw)}
+.num b{font-size:min(25cqw,calc(62cqw/var(--len)));line-height:1;font-weight:300;letter-spacing:-.04em}
+.num span{max-width:50cqw;margin-top:3px;font-size:clamp(12.5px,4.8cqw,20px);line-height:1.2;font-weight:500}
+
+.close{position:relative;min-height:min(800px,calc(100svh - 74px));padding:clamp(80px,13vh,130px) 5% 300px;background:var(--indigo);color:#fff;overflow:hidden}
+.flight{position:absolute;inset:0;height:100%}
+.flight path[pathLength]{stroke:#fff;stroke-width:9}
+.close h2{position:relative;max-width:min(7.4em,58vw);font-size:clamp(52px,7.2vw,116px);line-height:.98;letter-spacing:-.045em}
+.contact{position:relative;display:flex;flex-wrap:wrap;gap:6px 34px;margin-top:36px;max-width:min(640px,52vw)}
+.contact>*{display:inline-flex;align-items:center;min-height:48px;color:#fff;font-size:22px;font-weight:500;text-decoration:underline 3px var(--yellow);text-underline-offset:8px;overflow-wrap:anywhere}
+.contact a:hover{color:var(--yellow)}
+.close :focus-visible{outline-color:#fff}
+.foot{background:#fff}
+
+@media(max-width:760px){
+  body{font-size:18px}
+  .bar{padding-inline:20px;min-height:54px}
+  .bar-name{display:none}
+  .bar nav{flex:1;justify-content:space-between;gap:0}
+  .bar nav button{font-size:min(17px,4.3vw)}
+  .hero{padding-top:14px}
+  .hero h1{padding-inline:20px;font-size:min(12.4vw,64px)}
+  .stage{width:100%;max-width:560px;aspect-ratio:390/540;margin-top:6px}
+  #heroInk{height:auto}
+  #heroInk path{stroke-width:5.5}
+  .face{left:26.6%;top:39.2%;width:55.5%}
+  .written{left:20px;top:2%;font-size:31vw}
+  .tag{left:20px;top:93%}
+  .fore{grid-template-columns:1fr;gap:34px;padding:40px 20px}
+  .fore-pic{max-width:420px}
+  .fore-copy{padding-bottom:30px}
+  .works h2,.nums h2{padding-inline:20px}
+  .works{padding-top:30px}
+  .cell{flex-basis:50%}
+  .cells{row-gap:40px}
+  .cell-txt{padding-left:20px}
+  .cell .ink path[pathLength]{stroke-width:7}
+  .cells .spare{display:none!important}
+  .cell:nth-child(odd of .card):nth-last-child(1 of .card)~.spare[style*="0"]{display:block!important}
+  .num b{font-size:min(23cqw,calc(54cqw/var(--len)))}
+  .num span{font-size:clamp(11.5px,6.4cqw,16px)}
+  .close{padding:70px 20px 300px;min-height:0}
+  .close h2,.contact{max-width:none}
+  .flight{top:auto;height:290px}
+}

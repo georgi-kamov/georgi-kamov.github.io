@@ -1,0 +1,26 @@
+/* Shared by the journey and line designs (src/shell.ts) */
+:root{color-scheme:light;--indigo:#3c42b9;--navy:#14163f;--coral:#ff4d4d;--orange:#e84125;--yellow:#ffc62e;--peri:#8f97f5;--sky:#a8dcf5;--pink:#ffb3cd;--mint:#7ed8b9;--grey:#e8eaec;--mute:#50555c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+img,svg.art{display:block;width:100%;height:100%;object-fit:cover}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+.ph{opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
+::selection{background:var(--yellow);color:var(--navy)}
+.bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:6px 30px;padding:env(safe-area-inset-top,0px) 5% 0}
+.bar button{min-height:48px;padding:0;border:0;background:none}
+.bar nav{display:flex}
+/* the whole card is the button */
+.card{position:relative}
+.card h3 button{padding:0;border:0;background:none;font-weight:inherit;text-align:left;overflow-wrap:anywhere}
+.card h3 button::after{content:"";position:absolute;inset:0}
+.card h3 button:focus-visible{outline:0}
+.card:has(button:focus-visible){outline:3px solid var(--indigo);outline-offset:6px}
+.card .plogo{max-width:60%}
+.letter{white-space:pre-line;text-wrap:pretty}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px;padding:26px 5% calc(26px + env(safe-area-inset-bottom,0px));font-size:16px}
+.foot a{color:inherit}

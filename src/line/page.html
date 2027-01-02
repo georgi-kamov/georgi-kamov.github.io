@@ -1,0 +1,36 @@
+<header class="bar" id="bar">
+  <button class="bar-name" id="barName" data-to="top" aria-label="Back to top"></button>
+  <nav aria-label="Site"><button data-to="fore">Foreword</button><button data-to="works">Works</button><button data-to="nums">Numbers</button><button data-to="close">Contact</button></nav>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <h1><span class="sr" id="hName"></span>One year, one long line</h1>
+    <div class="stage" id="stage">
+      <div class="face" id="face"></div>
+      <b class="written" id="written" aria-hidden="true"></b>
+      <svg class="ink" id="heroInk" aria-hidden="true"><path id="heroLine"/></svg>
+      <p class="tag" id="tagline"></p>
+    </div>
+  </section>
+  <section class="fore" id="fore">
+    <div class="fore-pic" id="forePic"></div>
+    <div class="fore-copy"><h2>Foreword</h2><p class="letter" id="letter"></p><p class="sig" id="sig"></p></div>
+  </section>
+  <section class="works" id="works" aria-labelledby="worksTitle">
+    <h2 id="worksTitle">Works</h2>
+    <div class="cells" id="cells"></div>
+  </section>
+  <section class="nums" id="nums">
+    <h2 id="numsTitle"></h2>
+    <div class="cells" id="shapes"></div>
+  </section>
+  <section class="close" id="close">
+    <svg class="ink flight" id="flight" viewBox="0 0 1280 660" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <path class="fill" d="M1180 90L1016 330L960 260z" fill="#ffc62e"/>
+      <path pathLength="1" d="M-900 540H-20C180 620 420 470 560 540C700 610 760 560 740 490S620 450 650 540C690 640 860 600 940 440L1000 330L1180 90L800 236L960 268L1000 330L1016 400L1060 310L1180 90"/>
+    </svg>
+    <h2 id="closeTitle"></h2>
+    <div class="contact" id="contact"></div>
+  </section>
+  <footer class="foot" id="foot"></footer>
+</main>

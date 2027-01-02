@@ -75,12 +75,12 @@
 .thumb .c2{width:14%;left:81%;top:36%;background:var(--coral)}
 .thumb .c3{width:15%;left:67%;top:60%;background:#8f97f5}
 .thumb .sq1{width:20%;aspect-ratio:1;left:69%;top:28%;background:#1d2160;border-radius:50%}
+.thumb>svg{position:absolute;inset:0}
 .thumb svg{display:block;width:100%;height:100%;overflow:visible}
 .thumb .ypic{position:absolute;inset:4.7% 7%;border-radius:99px;background:var(--coral)}
 .thumb .year{display:flex;position:absolute;left:26%;top:50%;width:68%;transform:translateY(-50%);margin:0;flex-wrap:nowrap;--d:15.6cqw;gap:1.6cqw}
 .thumb .yd{position:relative;flex:none;width:var(--d);aspect-ratio:2/3}
 .thumb.first{background:#eeebe5}
-.thumb.first .bar{display:none}
 .thumb em{position:absolute;font:400 27cqw/.8 "Instrument Serif",Georgia,serif;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.2px #1f1e1b}
 .thumb .n1{left:5%;top:14%}.thumb .n2{right:5%;bottom:14%}
 .thumb .ar{left:41%;top:16%;width:18%;height:68%;border-radius:99px 99px 5px 5px;background:#8d927f}

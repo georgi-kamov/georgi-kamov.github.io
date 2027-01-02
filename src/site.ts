@@ -5,20 +5,14 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { contrastColor, projectColor, textOn } from './colors';
+import { art } from './art';
+import { projectColor, textOn } from './colors';
+import { createFolder, logoHTML } from './folder';
+import { $, $$, MONTHS, clamp, esc, f, lerp, smooth } from './kit';
 import { closingStrip, forewordArt, monthTiles, poster, yearArt } from './mix';
 import { restStops, sideways } from './steps';
 import type { App, Content, Project } from './types';
 
-const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
-const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-/** The value, or a soft placeholder hint when it is empty. */
-const f = (v: string | undefined, hint: string, tag = 'span', cls = '') => `<${tag} class="${cls}${v ? '' : ' ph'}">${esc(v || hint)}</${tag}>`;
-const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DOTS = ['#3c42b9', '#e84125', '#ffffff', '#8f3f97'];
 
 export function boot(D: Content): App {
@@ -36,27 +30,8 @@ export function boot(D: Content): App {
 
   gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------- placeholder art: workshop shapes, shown until there are photos ---------- */
-  function art(i: number, k = 0): string {
-    const own = colors[i] ?? '#ffc62e', a = contrastColor(own, i + k), b = contrastColor(a, i + k + 1);
-    const bg = ['#eceefb', '#fff4d3', '#ffe9e4', '#e6f6f0'][(i + k) % 4];
-    // light tints, so the places where the circles overlap stay clean
-    const [t1, t2, t3] = [['#ffd35c', '#ff9d96', '#ffb3cd'], ['#a9affa', '#9fdcf7', '#ffb3cd'], ['#ffd35c', '#8fdcc0', '#9fdcf7']][(i + k) % 3];
-    const mix = 'style="mix-blend-mode:multiply"';
-    const shapes = [
-      `<g style="isolation:isolate"><circle cx="155" cy="160" r="92" fill="${t1}"/><circle cx="245" cy="160" r="92" fill="${t2}" ${mix}/><circle cx="200" cy="238" r="92" fill="${t3}" ${mix}/></g>`,
-      `<rect x="70" y="80" width="112" height="112" fill="${own}" transform="rotate(-6 126 136)"/><rect x="214" y="66" width="112" height="112" fill="${a}" transform="rotate(5 270 122)"/><rect x="92" y="216" width="112" height="112" fill="${b}" transform="rotate(4 148 272)"/><rect x="226" y="208" width="112" height="112" fill="#ffc62e" transform="rotate(-4 282 264)"/>`,
-      `<path d="M40 330a160 160 0 0 1 320 0z" fill="${own}"/><path d="M95 330a105 105 0 0 1 210 0z" fill="${a}"/><path d="M148 330a52 52 0 0 1 104 0z" fill="${b}"/><circle cx="310" cy="92" r="36" fill="#ffc62e"/>`,
-      `<path d="M50 320C150 330 130 190 210 210s40 110 120-90" fill="none" stroke="${own}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 19"/><path d="m272 128 92-62-28 112-32-34z" fill="${a}"/><circle cx="92" cy="110" r="44" fill="${b}"/>`,
-      `<path d="M60 84h196v132H142l-42 42v-42H60z" fill="${own}"/><path d="M158 190h186v124h-36v42l-42-42H158z" fill="${a}"/><circle cx="210" cy="252" r="11" fill="#fff"/><circle cx="251" cy="252" r="11" fill="#fff"/><circle cx="292" cy="252" r="11" fill="#fff"/>`,
-      `<path d="M50 276h75v64H50z" fill="${own}"/><path d="M125 216h75v124h-75z" fill="${a}"/><path d="M200 156h75v184h-75z" fill="${b}"/><path d="M275 176h75v164h-75z" fill="#3c42b9"/><path d="M309 176V62" stroke="#1d2160" stroke-width="6" stroke-linecap="round"/><path d="m312 64 58 24-58 24z" fill="#e84125"/>`,
-      `<circle cx="200" cy="200" r="132" fill="${own}"/><circle cx="200" cy="200" r="92" fill="#fff"/><circle cx="200" cy="200" r="54" fill="${a}"/><path d="M200 200 318 82" stroke="#1d2160" stroke-width="7" stroke-linecap="round"/><path d="m308 92 2-38 36-28 2 26 26 2-28 36z" fill="#ffc62e"/>`,
-    ];
-    return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${bg}"/>${shapes[(i + k) % shapes.length]}</svg>`;
-  }
   const img = (src: string, alt: string) => `<img src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
-  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? img(src, alt) : mix ? poster(i + k) : art(i, k));
-  const logo = (p: Project, cls: string) => (p.logo ? `<span class="plogo ${cls}"><img src="${esc(p.logo)}" alt="${esc(`${p.client || p.title || 'Brand'} logo`)}"></span>` : '');
+  const photo = (src: string | undefined, i: number, k = 0, alt = '') => (src ? img(src, alt) : mix ? poster(i + k) : art(i, colors[i], k));
 
   /* ---------- static content ---------- */
   if (mix) {
@@ -238,7 +213,7 @@ export function boot(D: Content): App {
 
   /* ---------- works: photos scattered on the wall gather into a deck you flick through ---------- */
   const works = $('#works'), deck = $('#deck'), paintA = $('#paintA'), paintB = $('#paintB');
-  deck.innerHTML = P.map((p, i) => `<article class="card" data-i="${i}"><div class="card-pic">${photo(p.cover || p.images?.[0], i)}${logo(p, 'on-card')}</div>
+  deck.innerHTML = P.map((p, i) => `<article class="card" data-i="${i}"><div class="card-pic">${photo(p.cover || p.images?.[0], i)}${logoHTML(p, 'on-card')}</div>
     <div class="card-txt"><div>${f(p.title, 'Project title', 'h3')}<p>${p.client || p.month ? esc([p.client, p.month].filter(Boolean).join(', ')) : '<span class="ph">Client, month</span>'}</p></div><button class="btn sm" aria-label="Open ${esc(p.title || `project ${i + 1}`)}">Open</button></div></article>`).join('');
   const cards = $$('#deck .card');
   $('#windex').innerHTML = P.map((p, i) => `<li><button data-w="${i}" class="${p.title ? '' : 'ph'}">${esc(p.title || `Project ${i + 1}`)}</button></li>`).join('');
@@ -317,96 +292,9 @@ export function boot(D: Content): App {
     c.addEventListener('focusin', (e) => { if (!reduce && i !== front && (e.target as HTMLElement).matches(':focus-visible')) scrollToY(cardY(i)); });
   });
 
-  /* ---------- project folder ---------- */
-  const modal = $('#modal'), folder = $('#folder'), fcover = $('#fcover'), prints = $('#prints'), sheet = $('#sheet'), mbg = $('#mbg'), mpaint = $('#mpaint');
-  let openI = 0, tl: gsap.core.Timeline | null = null, lastFocus: HTMLElement | null = null, fanned = false, lead = -1;
-  function fill(i: number) {
-    const p = P[i], folderColor = contrastColor(colors[i], i);
-    folder.style.setProperty('--fc', folderColor);
-    folder.style.setProperty('--fon', textOn(folderColor));
-    fcover.innerHTML = `<div>${f(p.title, 'Project title', 'b')}<small>${esc(NAME)}, ${esc(YEAR)}</small></div>`;
-    prints.innerHTML = [0, 1, 2].map((k) => `<div class="print"><div>${photo(p.images?.[k], i, k + 1)}</div><small>${p.images?.[k] ? '' : `Photo ${k + 1}`}</small></div>`).join('');
-    sheet.innerHTML = `<div class="st">${f(p.title, 'Project title', 'h3')}${logo(p, 'in-sheet')}</div>
-      <dl><dt>Client</dt><dd>${f(p.client, 'Client or partner')}</dd><dt>When</dt><dd>${f(p.month, 'Month')}</dd><dt>Role</dt><dd>${f(p.role, 'Your role')}</dd></dl>
-      ${f(p.story, 'Two or three sentences: the challenge, what you did, and what changed because of it.', 'p', 'story')}
-      <div class="imp"><b class="${p.number ? '' : 'ph'}">${esc(p.number || '00')}</b>${f(p.numberLabel, 'One number that shows the impact')}</div>`;
-    (sheet.querySelector('h3') as HTMLElement).id = 'mTitle';
-  }
-  /** Photos fan out with the middle one on top; the one you point at comes forward. */
-  const pose = (k: number, ahead: number) => {
-    const x = (k - 1) * (innerWidth > 760 ? 46 : 32);
-    return ahead === k
-      ? { xPercent: x * 1.1, yPercent: -10, rotate: (k - 1) * 3, scale: 1.1, zIndex: 5 }
-      : { xPercent: x, yPercent: k === 1 ? -6 : 4, rotate: (k - 1) * 9, scale: 1, zIndex: k === 1 ? 2 : 1 };
-  };
-  function bringForward(k: number) {
-    if (!fanned || k === lead) return;
-    lead = k;
-    [...prints.children].forEach((el, j) => {
-      const { zIndex, ...to } = pose(j, k);
-      gsap.set(el, { zIndex });
-      if (reduce) gsap.set(el, to); else gsap.to(el, { ...to, duration: .5, ease: 'back.out(1.8)', overwrite: 'auto' });
-    });
-  }
-  prints.addEventListener('pointerover', (e) => { const el = (e.target as HTMLElement).closest('.print'); if (el) bringForward([...prints.children].indexOf(el)); });
-  prints.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') bringForward(-1); });
-
-  let origin = '50% 50%';
-  function openFolder(i: number, at?: Element) {
-    const first = modal.hidden;
-    const previous = colors[openI];
-    openI = (i + N) % N;
-    if (first) { lastFocus = document.activeElement as HTMLElement; modal.hidden = false; lenis?.stop(); document.documentElement.style.overflow = 'hidden'; }
-    const r = (at || cards[openI]).getBoundingClientRect();
-    origin = `${(r.left + r.width / 2).toFixed(0)}px ${(r.top + r.height / 2).toFixed(0)}px`;
-    fill(openI);
-    $('.mbox').scrollTop = 0;
-    $('#mCount').textContent = `${openI + 1} / ${N}`;
-    mbg.style.background = first ? 'transparent' : previous;
-    mpaint.style.background = colors[openI];
-    modal.style.setProperty('--on', textOn(colors[openI]));
-    const pr = [...prints.children];
-    fanned = false; lead = -1;
-    tl?.kill();
-    $('#mClose').focus({ preventScroll: true });
-    if (reduce) {
-      gsap.set(mpaint, { clipPath: 'none' }); gsap.set([folder, sheet], { clearProps: 'transform,opacity' }); gsap.set(fcover, { rotateX: -180, autoAlpha: 0 });
-      pr.forEach((el, k) => gsap.set(el, pose(k, -1))); fanned = true;
-      return;
-    }
-    gsap.set(fcover, { rotateX: 0, autoAlpha: 1 });
-    gsap.set(pr, { rotate: (k: number) => (k - 1) * 2, scale: .9, zIndex: (k: number) => (k === 1 ? 2 : 1) });
-    tl = gsap.timeline({ onComplete: () => { fanned = true; } })
-      .fromTo(mpaint, { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: .75, ease: 'power2.inOut' })
-      .fromTo(folder, { y: 260, opacity: 0, rotate: 10 }, { y: 0, opacity: 1, rotate: -2, duration: .7, ease: 'back.out(1.5)' }, .25)
-      .fromTo(sheet, { y: 120, opacity: 0, rotate: 3 }, { y: 0, opacity: 1, rotate: 0, duration: .7, ease: 'back.out(1.4)' }, .38)
-      .to(fcover, { rotateX: -180, duration: .55, ease: 'power2.inOut' }, .8)
-      .set(fcover, { autoAlpha: 0 })
-      .to(pr, { xPercent: (k: number) => pose(k, -1).xPercent, yPercent: (k: number) => pose(k, -1).yPercent, rotate: (k: number) => pose(k, -1).rotate, scale: 1, duration: .75, ease: 'back.out(2)', stagger: .07 }, 1.1);
-  }
-  function closeFolder() {
-    const done = () => { modal.hidden = true; document.documentElement.style.overflow = ''; lenis?.start(); lastFocus?.focus({ preventScroll: true }); };
-    tl?.kill();
-    if (reduce) { done(); return; }
-    mbg.style.background = 'transparent';
-    tl = gsap.timeline({ onComplete: done })
-      .to([folder, sheet], { y: 160, opacity: 0, duration: .3, ease: 'power2.in', stagger: .04 })
-      .fromTo(mpaint, { clipPath: `circle(150% at 50% 50%)` }, { clipPath: `circle(0% at 50% 50%)`, duration: .5, ease: 'power2.inOut' }, .12);
-  }
-  $('#mClose').addEventListener('click', closeFolder);
-  $('#mPrev').addEventListener('click', () => openFolder(openI - 1, $('#mPrev')));
-  $('#mNext').addEventListener('click', () => openFolder(openI + 1, $('#mNext')));
-  addEventListener('keydown', (e) => {
-    if (modal.hidden || $('#ed').classList.contains('on')) return;
-    if (e.key === 'Escape') closeFolder();
-    if (e.key === 'ArrowRight') openFolder(openI + 1, $('#mNext'));
-    if (e.key === 'ArrowLeft') openFolder(openI - 1, $('#mPrev'));
-    if (e.key === 'Tab') {
-      // the only controls in the dialog are its three buttons
-      const b = $$('.mnav button'), at = b.indexOf(document.activeElement as HTMLElement);
-      e.preventDefault();
-      b[(at + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
-    }
+  const { openFolder, modal } = createFolder({
+    projects: P, colors, name: NAME, year: YEAR, reduce, photo, origin: (i) => cards[i],
+    hold: () => lenis?.stop(), release: () => lenis?.start(),
   });
 
   /* ---------- numbers roll in and count up ---------- */

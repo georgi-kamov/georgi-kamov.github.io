@@ -8,7 +8,7 @@ export interface Project {
   cover?: string;
 }
 export interface Content {
-  /** Which design the page wears: "first", "main" or "mix". */
+  /** Which design the page wears: "first", "main", "mix", "journey" or "line". */
   design?: string;
   name?: string; year?: string; tagline?: string; portrait?: string; marquee?: string[];
   foreword?: { text?: string; signature?: string; image?: string };
