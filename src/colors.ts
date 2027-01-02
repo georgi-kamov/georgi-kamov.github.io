@@ -25,3 +25,6 @@ export const contrastColor = (hex: string, i: number): string => {
   const at = AUTO.findIndex((c) => c === hex.toLowerCase());
   return AUTO[((at < 0 ? i : at) + 3) % AUTO.length];
 };
+
+/** The first design gives every project the same warm red, as it had when it was live. Its covers are blends around that hue. */
+export const FIRST_AUTO = ['#ff0000'];

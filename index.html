@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="folded">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Georgi Kamov · 2026</title>
 <meta name="description" content="Georgi Kamov, the year in review: 2026.">
-<meta name="theme-color" content="#3c42b9">
+<meta name="theme-color" content="#1f1e1b">
 <meta property="og:title" content="Georgi Kamov · 2026">
 <meta property="og:description" content="The year in review.">
 <meta property="og:type" content="website">
@@ -13,116 +13,27 @@
 <meta property="og:image" content="https://georgi-kamov.github.io/images/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Georgi Kamov’s 2026, with his portrait in front of yellow, coral and blue circles">
+<meta property="og:image:alt" content="Georgi Kamov’s name in large outlined letters around his portrait, on warm paper">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/node_modules/@fontsource/pt-serif/files/pt-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<header class="side" id="side">
-  <div class="side-in">
-    <button class="side-name" id="sideName" data-to="top" aria-label="Back to top"></button>
-    <nav class="flight" id="flight" aria-label="Site">
-      <i class="trail" aria-hidden="true"></i>
-      <svg class="plane" id="plane" viewBox="0 0 48 48" aria-hidden="true"><path d="M3 22 45 4 31 43 21 29z" fill="#fff"/><path d="M45 4 21 29l-1 13 5-8z" fill="#ffc62e"/></svg>
-      <button data-to="top">Start</button>
-      <button data-to="fore">Foreword</button>
-      <button data-to="works">Works</button>
-      <button data-to="nums">Numbers</button>
-      <button data-to="close">Contact</button>
-    </nav>
-    <p class="side-year">Yearbook <span data-year>2026</span></p>
-  </div>
-</header>
-
-<main id="main">
-<section class="hero" id="top">
-  <div class="hero-in">
-    <div class="hero-copy">
-      <h1><span class="h-name" id="hName"></span> <span class="h-year" data-year>2026</span></h1>
-      <p class="h-tag" id="tagline"></p>
-    </div>
-    <div class="hero-pic" id="heroPic">
-      <i class="vc vc-a"></i><i class="vc vc-b"></i><i class="vc vc-c"></i>
-      <div class="sq" id="heroSq"></div>
-    </div>
-  </div>
-  <div class="wipes" id="wipes" aria-hidden="true">
-    <i class="wipe w1"></i><i class="wipe w2"></i>
-    <div class="wipe w3">
-      <div class="digits" id="digits"></div>
-      <div class="months" id="months"></div>
-    </div>
-  </div>
-</section>
-
-<div class="marq" aria-hidden="true"><div class="mtrack" id="mtrack"></div></div>
-
-<section class="fore pad" id="fore">
-  <div class="fore-copy">
-    <h2>Foreword</h2>
-    <p class="letter" id="letter"></p>
-    <p class="sig"><b id="sig"></b><span id="sigName"></span></p>
-  </div>
-  <div class="fore-pic" id="forePic"><i class="vc"></i><div class="sq" id="foreSq"></div></div>
-</section>
-
-<section class="works" id="works" aria-label="Works">
-  <div class="paint" id="paintA" aria-hidden="true"></div>
-  <div class="paint" id="paintB" aria-hidden="true"></div>
-  <div class="whead">
-    <h2>Works</h2>
-    <ol class="wmonths" id="wmonths" aria-hidden="true"></ol>
-    <span class="wcount" id="wcount" aria-hidden="true"></span>
-  </div>
-  <div class="deck" id="deck"></div>
-  <ol class="windex" id="windex"></ol>
-</section>
-
-<section class="nums pad" id="nums">
-  <h2 id="numsTitle"></h2>
-  <div class="venn" id="venn"></div>
-</section>
-
-<section class="close" id="close">
-  <div class="cta pad">
-    <svg class="loop" id="loop" aria-hidden="true">
-      <defs><mask id="loopM" maskUnits="userSpaceOnUse" x="-50" y="-50" width="5000" height="5000"><path id="loopMask" fill="none" stroke="#fff" stroke-width="12"/></mask></defs>
-      <path id="loopP" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 14" mask="url(#loopM)"/>
-      <g id="loopPlane"><g transform="rotate(42) translate(-46 -46) scale(1.9)"><path d="M3 22 45 4 31 43 21 29z" fill="#fff"/><path d="M45 4 21 29l-1 13 5-8z" fill="#ffc62e"/></g></g>
-    </svg>
-    <h2 id="closeTitle"></h2>
-    <div class="contact" id="contact"></div>
-  </div>
-  <footer class="foot pad">
-    <span>&copy; <span data-year>2026</span> <span id="footCopy"></span></span>
-    <span>It’s <b id="clock">00:00</b> in Sofia</span>
-    <span class="madeby">Made by <a href="mailto:simeonkamov@gmail.com">simeonkamov@gmail.com</a></span>
-  </footer>
-</section>
-</main>
-
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="mbg" id="mbg"><i id="mpaint"></i></div>
-  <div class="mnav"><span id="mCount"></span><button id="mPrev" aria-label="Previous project">←</button><button id="mNext" aria-label="Next project">→</button><button id="mClose" aria-label="Close">✕</button></div>
-  <div class="mbox" data-lenis-prevent>
-    <div class="stagef" id="stagef">
-      <div class="folder" id="folder">
-        <div class="fback"></div>
-        <div class="prints" id="prints"></div>
-        <div class="fcover" id="fcover"></div>
-      </div>
-    </div>
-    <article class="sheet" id="sheet"></article>
-  </div>
-</div>
+<div id="page"></div>
 
 <aside class="ed" id="ed" aria-label="Edit mode" aria-hidden="true"></aside>
 
 <!-- All text and photo paths live in content.js (edit it directly, or press Alt+E on the page). -->
 <script src="./content.js"></script>
+<script>
+// Colour the empty page like the design that is about to open. src/editor.ts makes the real choice.
+(function () {
+  var d = new URLSearchParams(location.search).get('design');
+  try { d = d || localStorage.getItem('gk-yearbook-design'); } catch (e) {}
+  d = d || (window.YEARBOOK || {}).design;
+  document.documentElement.style.background = d === 'main' || d === 'mix' ? '#3c42b9' : '#1f1e1b';
+})();
+</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
