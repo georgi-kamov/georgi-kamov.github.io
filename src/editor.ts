@@ -6,15 +6,21 @@
     "Export content.js" gives back the file to upload to public/content.js.
   Ported from the first version, so it is left untyped.
 */
-import { boot } from './site';
-import { AUTO } from './colors';
+import { AUTO as BRIGHT, FIRST_AUTO } from './colors';
 import { yearArt } from './mix';
 
 /* ---------- content loading + Alt+E edit mode ---------- */
 const KEY = 'gk-yearbook-content-v1';
 const DKEY = 'gk-yearbook-design'; // the design picked in this browser, kept apart from the text so switching never freezes the content
 const FILE = window.YEARBOOK || {};
-const designOf = o => (o && o.design === 'mix' ? 'mix' : 'main');
+const DESIGNS = [
+  {id: 'first', name: 'First', about: 'Calm and warm. His name in large outlined letters with an ink spot that follows the pointer, and the works on a turning wheel.', photo: 'the arch between his names', open: () => import('./first')},
+  {id: 'main', name: 'Main', about: 'His square photo with circles behind it. The circles burst open into the year.', photo: 'the square beside your name', open: () => import('./modern')},
+  {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.', photo: 'the circle in the zero', open: () => import('./modern')},
+];
+const designOf = o => (DESIGNS.find(d => d.id === (o && o.design)) || DESIGNS[0]).id;
+const designInfo = o => DESIGNS.find(d => d.id === designOf(o));
+let AUTO = BRIGHT; // colours for projects that have none, set to match the design
 const clone = o => JSON.parse(JSON.stringify(o || {}));
 const ED = {mode: 'local', db: null, assets: null, downloads: null, canSave: true, W: null, dirty: false, built: false, app: null};
 const withTimeout = (pr, ms) => Promise.race([Promise.resolve(pr).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
@@ -32,17 +38,21 @@ export async function start(){
   }
   if (ED.mode === 'local'){
     try { const ls = localStorage.getItem(KEY); if (ls) D = JSON.parse(ls); } catch {}
+    D.design = FILE.design; // saved text keeps following the site's design, unless another was picked here
     try { const d = localStorage.getItem(DKEY); if (d) D.design = designOf({design: d}); } catch {}
   }
   const asked = new URLSearchParams(location.search).get('design'); // ?design=mix shows a design without saving anything
   if (asked) D.design = designOf({design: asked});
   ED.D = D;
-  ED.app = boot(D);
+  if (designOf(D) === 'first') AUTO = FIRST_AUTO;
+  ED.app = (await designInfo(D).open()).open(D, document.getElementById('page'));
+  document.documentElement.style.background = '';
+  document.querySelector('meta[name=theme-color]').content = designOf(D) === 'first' ? '#1f1e1b' : '#3c42b9';
   const y = ss.get('gk-y'); if (y){ ss.del('gk-y'); setTimeout(() => scrollTo(0, +y), 60); }
   const tab = ss.get('gk-tab'); if (tab){ ss.del('gk-tab'); ED.tab = tab; }
   const touch = matchMedia('(pointer: coarse)').matches;
   if (ss.get('gk-edit')){ ss.del('gk-edit'); openEditor(); }
-  else if (ss.get('gk-tip')){ ss.del('gk-tip'); tip('This is the ' + (designOf(D) === 'mix' ? 'mix' : 'main') + ' design. Tap here to edit', 12000); }
+  else if (ss.get('gk-tip')){ ss.del('gk-tip'); tip('This is the ' + designInfo(D).name.toLowerCase() + ' design. Tap here to edit', 12000); }
   else if (/[?&]edit\b/.test(location.search)) openEditor();
   else if (viewer || /^(localhost|127\.)/.test(location.hostname)) touch ? tip('Tap here to edit', 9000) : tip('Press Alt+E to edit', 3200);
   ED.app.intro();
@@ -139,7 +149,7 @@ function buildProjects(box){
     const autoB = h('button', {class: 'eb', type: 'button', text: 'Auto', onclick: () => { delete p.color; sw.style.background = AUTO[i % AUTO.length]; col.value = AUTO[i % AUTO.length]; dirty(); }});
     const imgs = h('div', {class: 'imgs'}, [0, 1, 2].map(k => slot(p.images[k], 'photo ' + (k + 1), u => { p.images[k] = u; p.images = p.images.filter(Boolean); buildProjects(box); }, () => { p.images.splice(k, 1); buildProjects(box); })));
     const cover = h('div', {class: 'logorow'}, slot(p.cover, 'card background', u => { p.cover = u; buildProjects(box); }, () => { delete p.cover; buildProjects(box); }, 'cover'),
-      h('p', {class: 'hint', text: 'Card background (optional). Fills the project card in the deck. Without it, the first folder photo is used.'}));
+      h('p', {class: 'hint', text: 'Card background (optional). Fills the project card. Without it, the first folder photo is used.'}));
     const logo = h('div', {class: 'logorow'}, slot(p.logo, 'brand logo', u => { p.logo = u; buildProjects(box); }, () => { delete p.logo; buildProjects(box); }, 'logo'),
       h('p', {class: 'hint', text: 'Brand logo (optional). Shows in the corner of the project card and next to the title in the folder. An SVG or a PNG with a transparent background works best.'}));
     const det = h('details', {}, h('summary', {text: 'Details'}),
@@ -196,18 +206,15 @@ function showTab(id){
     document.getElementById('ed' + label).hidden = !on;
   });
 }
-const DESIGNS = [
-  {id: 'main', name: 'Main', about: 'His square photo with circles behind it. The circles burst open into the year.'},
-  {id: 'mix', name: 'Mix', about: 'The year built from shapes with his photo in the zero, a tile for every month, and poster cards.'},
-];
 /** A small drawing of each design's first screen. It holds no text from the page. */
 const thumb = id => '<span class="thumb ' + id + '" aria-hidden="true"><i class="bar"></i>' + (id === 'mix'
   ? '<span class="year">' + yearArt('2026', '<i></i>') + '</span>'
+  : id === 'first' ? '<em class="n1">Georgi</em><em class="n2">Kamov</em><i class="ar"></i><i class="ink"></i>'
   : '<b>2026</b><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="sq1"></i>') + '</span>';
 function buildDesigns(){
   const now = designOf(ED.W);
   ED.designs.replaceChildren(
-    h('p', {class: 'hint', text: 'Pick a design and the page changes to it. Both use the same text and photos.'}),
+    h('p', {class: 'hint', text: 'Pick a design and the page changes to it. They all use the same text and photos.'}),
     h('div', {class: 'designs', role: 'group', 'aria-label': 'Design'}, DESIGNS.map(d => {
       const b = h('button', {class: 'design', type: 'button', 'aria-pressed': String(d.id === now), onclick: () => pickDesign(d.id)});
       b.innerHTML = thumb(d.id);
@@ -243,9 +250,9 @@ function rebuildBody(){
     h('details', {open: ''}, h('summary', {text: 'Hero'}),
       h('div', {class: 'two'}, field('Name', W, 'name'), field('Year', W, 'year')),
       field('Tagline', W, 'tagline'),
-      h('p', {class: 'hint', text: designOf(W) === 'mix' ? 'Hero photo (the circle in the zero)' : 'Hero photo (the square beside your name)'}), portBox,
-      h('label', {}, 'Words in the scrolling band' + (designOf(W) === 'mix' ? ', shown in the Main design' : '') + ' (comma separated)', marq)),
-    h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (the square beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
+      h('p', {class: 'hint', text: 'Hero photo (' + designInfo(W).photo + ')'}), portBox,
+      h('label', {}, 'Words in the scrolling band' + (designOf(W) === 'mix' ? ', shown in the other designs' : '') + ' (comma separated)', marq)),
+    h('details', {}, h('summary', {text: 'Foreword'}), h('p', {class: 'hint', text: 'Foreword photo (beside the letter)'}), forePortBox, field('Letter', W.foreword, 'text', {area: true}), field('Signature', W.foreword, 'signature')),
     h('details', {open: ''}, h('summary', {text: 'Projects (' + (W.projects || []).length + ')'}), projBox),
     h('details', {}, h('summary', {text: 'Year in numbers'}), nums),
     h('details', {}, h('summary', {text: 'Contact'}), field('Closing line', W.closing, 'title'), field('Email', W.closing, 'email'), field('Website', W.closing, 'website'), field('LinkedIn', W.closing, 'linkedin'), field('Facebook', W.closing, 'facebook')),

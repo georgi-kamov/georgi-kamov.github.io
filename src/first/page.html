@@ -1,0 +1,104 @@
+<nav class="nav gut" aria-label="Site">
+  <button class="mark" data-to="top" aria-label="Back to top">GK</button>
+  <div class="links"><button data-to="fore" data-scramble>Foreword</button><button data-to="works" data-scramble>Works</button><button data-to="nums" data-scramble>Numbers</button><button data-to="close" data-scramble>Contact</button></div>
+  <span class="mark yr" id="navyr" aria-hidden="true">2026</span>
+</nav>
+
+<aside class="rail" id="rail" aria-hidden="true">
+  <i class="rail-line"><i id="railFill"></i></i>
+  <ol id="railMarks"><li data-sec="top">00</li><li data-sec="fore">01</li><li data-sec="works">02</li><li data-sec="nums">03</li><li data-sec="close">04</li></ol>
+</aside>
+
+<section class="hero" id="top" data-nav="blend">
+  <h1 class="sr" id="h1">Georgi Kamov, 2026</h1>
+  <div class="hl base" id="hBase" aria-hidden="true"></div>
+  <div class="hl ink" id="hInk" aria-hidden="true"></div>
+  <div class="hveil" id="hveil" aria-hidden="true"></div>
+  <div class="hblank" id="hblank" aria-hidden="true"></div>
+  <div class="hbig" id="hbig" aria-hidden="true">2026</div>
+  <div class="hend" id="hend" aria-hidden="true">
+    <span class="hend-cap">The year in review</span>
+    <div class="ruler" id="ruler"></div>
+  </div>
+  <div class="hui gut"><div class="hfoot" id="hfoot">
+    <div><div class="hyr" id="hyr">Yearbook 2026</div><div id="tagline"></div></div>
+    <div class="scrollcue"><i></i>Scroll</div>
+  </div></div>
+</section>
+<div class="marq" aria-hidden="true">
+  <div class="mtrack" id="mtrack"></div>
+  <div class="mtrack rev" id="mtrack2"></div>
+</div>
+
+<section class="fore gut" id="fore" data-nav="dark">
+  <header class="chap"><span class="chap-n">01</span><i class="chap-rule"></i><span class="chap-t">Foreword</span><span class="chap-y" data-year>2026</span></header>
+  <div class="fore-grid">
+    <div class="arch-wrap">
+      <div class="arch" id="arch"></div>
+      <svg class="badge" id="badge" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="badgeP" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#badgeP" id="badgeT" textLength="486" lengthAdjust="spacing">GEORGI KAMOV · YEARBOOK 2026 · THE YEAR IN REVIEW ·</textPath></text><circle cx="100" cy="100" r="5"/></svg>
+    </div>
+    <div>
+      <p class="kick">Foreword</p>
+      <p class="letter" id="letter"></p>
+      <div class="sig"><span class="s" id="sig"></span><span class="r"></span><small id="sigName"></small></div>
+    </div>
+  </div>
+  <div class="bigname" id="bigname" aria-hidden="true"></div>
+</section>
+
+<section class="works" id="works" aria-label="Works">
+  <div class="waura" id="waura" aria-hidden="true"></div>
+  <div class="wnum" id="wnum" aria-hidden="true">01</div>
+  <div class="wstage" id="wstage"><div class="wwrap" id="wwrap"></div></div>
+  <div class="wlabel" id="wlabel"><span class="chap-n light">02</span><h2>Works ’<span id="yy">26</span></h2><p>Scroll to turn the wheel</p></div>
+  <div class="wtop gut" aria-hidden="true"><span>Works <b id="wCount">00</b></span><span class="wmonths" id="wmonths"></span></div>
+  <div class="wfront" id="wfront" aria-live="polite"></div>
+  <ol class="windex" id="windex"></ol>
+  <div class="wbar" id="wbar" aria-hidden="true"></div>
+  <div class="whint" id="whint">Click the front card to open it</div>
+</section>
+
+<section class="nums gut" id="nums" data-nav="dark">
+  <div class="nums-in">
+    <header class="chap"><span class="chap-n">03</span><i class="chap-rule"></i><span class="chap-t">Numbers</span><span class="chap-y" data-year>2026</span></header>
+    <h2 id="numsTitle">The year in numbers</h2>
+    <div class="ngrid" id="ngrid"></div>
+  </div>
+</section>
+
+<section class="close gut" id="close">
+  <div class="close-in">
+    <header class="chap light"><span class="chap-n">04</span><i class="chap-rule"></i><span class="chap-t">Contact</span><span class="chap-y" data-year>2026</span></header>
+    <h2 id="closeTitle"></h2>
+    <div class="contact" id="contact"></div>
+    <div class="foot">
+      <div class="foot-cols">
+        <div><small>Local time</small><span>Sofia &nbsp;<b class="clock" data-clock="short">00:00</b></span></div>
+        <div><small>Edition</small><span id="footName"></span></div>
+        <div><small>Elsewhere</small><span id="footLinks"></span></div>
+        <button class="totop" id="toTop" type="button" data-magnetic>Back to top <span aria-hidden="true">&uarr;</span></button>
+      </div>
+      <div class="footname" id="footBig" aria-hidden="true"></div>
+      <div class="foot-base"><span>&copy; <span data-year>2026</span> <span id="footCopy">Georgi Kamov</span></span><span>The year in review</span></div>
+      <p class="madeby">Made by <a href="mailto:simeonkamov@gmail.com">simeonkamov@gmail.com</a></p>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbg" id="mbg"></div>
+  <div class="mnav"><button id="mPrev" aria-label="Previous project">←</button><button id="mNext" aria-label="Next project">→</button><button id="mClose" aria-label="Close">✕</button></div>
+  <div class="mbox">
+    <div class="stagef" id="stagef">
+      <div class="folder" id="folder">
+        <div class="glass fback"><span class="tab"></span></div>
+        <div class="prints" id="prints"></div>
+        <div class="glass fcover" id="fcover"></div>
+        <div class="clip" id="clip"></div>
+      </div>
+    </div>
+    <article class="sheet" id="sheet"></article>
+  </div>
+</div>
+
+<div class="cur" id="cur"></div><div class="cur-r" id="curR"></div>

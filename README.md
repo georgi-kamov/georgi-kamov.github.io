@@ -2,16 +2,18 @@
 
 A year-in-review site, live at **https://georgi-kamov.github.io**.
 
-## Two designs
+## Three designs
 
-The site can wear one of two designs, with the same text and photos in both:
+The site can wear one of three designs, with the same text and photos in all of them:
 
+- **first** (the one visitors see now): warm paper, his name in large outlined letters with an ink spot that follows
+  the pointer, the works on a turning wheel and frosted folders.
 - **main:** his square photo with circles behind it, which burst open into the year.
 - **mix:** the year built from shapes with his photo in the zero, a tile for every month, and poster cards.
 
 Switch between them in edit mode, in the **Design** tab. That changes only your own browser.
-To change it for everyone, set `"design"` in `public/content.js` to `"main"` or `"mix"`
-(Export content.js includes your choice). Adding `?design=mix` or `?design=main` to the
+To change it for everyone, set `"design"` in `public/content.js` to `"first"`, `"main"` or `"mix"`
+(Export content.js includes your choice). Adding `?design=main`, or one of the others, to the
 site's address shows a design without changing anything.
 
 ## Filling it in
@@ -38,13 +40,13 @@ and goes live about a minute later. Empty fields (`""`) show as soft placeholder
 On a phone, add `?edit` to the address instead. Changes stay in that browser until you
 press **Export content.js** and upload that file to `public/content.js`.
 
-## The look
+## The look of main and mix
 
 Taken from [georgikamov.com](https://www.georgikamov.com): the indigo side panel (`#3c42b9`), coral (`#ff4d4d`)
 and orange (`#e84125`) on white, square photos, flat colour bands, Jost for headings and PT Serif for text.
 The overlapping circles come from his design thinking slides. The colours are variables at the top of `src/styles/site.css`.
 
-## The scenes
+## The scenes of main and mix
 
 1. **Opening:** an indigo sheet folds back into the side panel and the photo and circles pop in.
    On scroll, circles burst out of the photo, the year bounces in and the twelve months pop up.
@@ -60,6 +62,9 @@ and the month tiles turn into place. Its drawings are in `src/mix.ts` and its st
 The small paper plane in the side panel (the top bar on phones) shows how far down the page you are.
 
 ## Code
+
+`src/first/` holds the first design. `src/modern.ts` opens main and mix, which share `src/modern.html`, `src/site.ts`
+and `src/styles/site.css`. Edit mode (`src/editor.ts`) picks the design and loads only the files it needs.
 
 Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling. Fonts are self-hosted and include Cyrillic.
 With reduced motion turned on, nothing is pinned and the projects are shown as a plain grid.
