@@ -115,7 +115,7 @@ export function boot(D: Content): App {
   const plane = $<SVGElement>('#plane'), flight = $('#flight');
   const links = $$('#flight button');
   let flown = 0, lean = 0, seenY = -1, still = false;
-  function planeFrame() {
+  function planeFrame(dt: number) {
     if (!stops.length) return;
     const y = scrollY;
     // nothing to draw once the plane has caught up and the page is still
@@ -129,9 +129,9 @@ export function boot(D: Content): App {
     // the section counts as current once it fills half the screen
     let now = i;
     if (i < IDS.length - 1 && y >= Math.min(stops[i + 1] - innerHeight * .5, max - 2)) now++;
-    const step = (goal - flown) * (reduce ? 1 : .12);
+    const k60 = dt * 60, step = (goal - flown) * (reduce ? 1 : 1 - .88 ** k60);
     flown += step; still = Math.abs(step) < .00005;
-    lean += (clamp(step * 500, -38, 38) - lean) * .12;
+    lean += (clamp(step / k60 * 500, -38, 38) - lean) * (1 - .88 ** k60);
     links.forEach((b, k) => { const on = k === now; if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); } });
     if (narrow()) {
       const x = flown / (IDS.length - 1);
@@ -205,7 +205,7 @@ export function boot(D: Content): App {
   new IntersectionObserver((es) => { bandOn = es[0].isIntersecting; bandW = mtrack.scrollWidth / 4; }, { rootMargin: '80px' }).observe(mtrack);
   function marqueeFrame(dt: number) {
     if (!bandOn) return;
-    vel += ((lenis ? lenis.velocity : 0) - vel) * .1;
+    vel += ((lenis ? lenis.velocity : 0) - vel) * (1 - .9 ** (dt * 60));
     mx -= (70 + Math.abs(vel) * 28) * dt;
     if (bandW && -mx > bandW) mx += bandW;
     mtrack.style.transform = `translateX(${mx.toFixed(1)}px)`;
@@ -369,9 +369,10 @@ export function boot(D: Content): App {
   measure();
   addEventListener('resize', () => { measure(); seenY = -1; });
   gsap.ticker.add((_t, ms) => {
-    planeFrame();
+    const dt = clamp(ms / 1000, .001, .1);
+    planeFrame(dt);
     if (reduce) return;
-    const dt = Math.min(.05, ms / 1000), gap = target - turn;
+    const gap = target - turn;
     turn = Math.abs(gap) < .0005 ? target : turn + gap * (1 - Math.exp(-dt * 14));
     renderWorks();
     if (!mix) marqueeFrame(dt);

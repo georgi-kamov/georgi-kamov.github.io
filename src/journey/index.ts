@@ -131,7 +131,8 @@ export function open(D: Content, root: HTMLElement): App {
 
   /* ---------- opening: the lines grow out to the edges and the train pulls in ---------- */
   function intro() {
-    if (reduce || scrollY > 40) { riding = true; at = goal; ride(at); return; }
+    if (reduce) return; // the whole line is already drawn
+    if (scrollY > 40) { riding = true; at = goal; ride(at); return; }
     const from = { l: 0 };
     gsap.timeline()
       .from('#hub', { scale: 0, duration: .9, ease: 'back.out(1.6)', clearProps: 'transform' }, .05)

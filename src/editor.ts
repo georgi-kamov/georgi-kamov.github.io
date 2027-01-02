@@ -7,6 +7,7 @@
   Ported from the first version, so it is left untyped.
 */
 import { AUTO as BRIGHT, FIRST_AUTO } from './colors';
+import { fetchLater, progress, reveal, settle } from './loading';
 import { heroLine } from './line/drawings';
 import { yearArt } from './mix';
 
@@ -48,8 +49,15 @@ export async function start(){
   if (asked) D.design = designOf({design: asked});
   ED.D = D;
   if (designOf(D) === 'first') AUTO = FIRST_AUTO;
-  ED.app = (await designInfo(D).open()).open(D, document.getElementById('page'));
-  document.documentElement.style.background = '';
+  document.documentElement.dataset.design = designOf(D);
+  progress(.15);
+  const design = await designInfo(D).open(), page = document.getElementById('page');
+  progress(.45);
+  await new Promise(r => setTimeout(r, 30)); // let the plane move on before the page is built
+  ED.app = design.open(D, page);
+  await settle(page);
+  await reveal();
+  fetchLater(D.projects);
   document.querySelector('meta[name=theme-color]').content = {first: '#1f1e1b', journey: '#14163f', line: '#ffffff'}[designOf(D)] || '#3c42b9';
   const y = ss.get('gk-y'); if (y){ ss.del('gk-y'); setTimeout(() => scrollTo(0, +y), 60); }
   const tab = ss.get('gk-tab'); if (tab){ ss.del('gk-tab'); ED.tab = tab; }

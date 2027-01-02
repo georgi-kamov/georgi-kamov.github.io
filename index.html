@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,8 +17,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* The loading screen, the same in every design. It is written here so it shows before anything else has loaded.
+   The plane moves with transitions on transform, which stay smooth while the page behind is being built. */
+html{--lbg:#1f1e1b;--lfg:#d6c6ab;--lwing:#b0603f}
+html[data-design=main],html[data-design=mix]{--lbg:#3c42b9;--lfg:#fff;--lwing:#ffc62e}
+html[data-design=journey],html[data-design=line]{--lbg:#fff;--lfg:#3c42b9;--lwing:#ffc62e}
+html.loading{background:var(--lbg)}
+#load{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--lbg);color:var(--lfg);touch-action:none;transition:opacity .35s;animation:load-off 0s 15s forwards}
+#load div{position:relative;width:min(240px,56vw);height:3px;--p:.04;animation:load-in .3s .12s both}
+#load i{position:absolute;inset:0;border-radius:3px;background:currentColor;transform-origin:0 50%}
+#load i:first-child{opacity:.22}
+#load i+i{transform:scaleX(var(--p));transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+#load span{position:absolute;inset:0;transform:translateX(calc(var(--p)*100%));transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+#load svg{position:absolute;left:-10px;top:-15px;width:32px;height:32px;transform:rotate(43deg)}
+#load.off{opacity:0;pointer-events:none}
+@keyframes load-in{from{opacity:0}}
+@keyframes load-off{to{visibility:hidden}} /* should anything ever go wrong, it still gets out of the way */
+</style>
 </head>
 <body>
+<div id="load" role="status" aria-label="Loading"><div><i></i><i></i><span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 22 45 4 31 43 21 29z" fill="currentColor"/><path d="M45 4 21 29l-1 13 5-8z" fill="var(--lwing)"/></svg></span></div></div>
 <div id="page"></div>
 
 <aside class="ed" id="ed" aria-label="Edit mode" aria-hidden="true"></aside>
@@ -26,12 +45,11 @@
 <!-- All text and photo paths live in content.js (edit it directly, or press Alt+E on the page). -->
 <script src="./content.js"></script>
 <script>
-// Colour the empty page like the design that is about to open. src/editor.ts makes the real choice.
+// Dress the loading screen like the design that is about to open. src/editor.ts makes the real choice.
 (function () {
   var d = new URLSearchParams(location.search).get('design');
   try { d = d || localStorage.getItem('gk-yearbook-design'); } catch (e) {}
-  d = d || (window.YEARBOOK || {}).design;
-  document.documentElement.style.background = { main: '#3c42b9', mix: '#3c42b9', journey: '#fff', line: '#fff' }[d] || '#1f1e1b';
+  document.documentElement.dataset.design = d || (window.YEARBOOK || {}).design || 'first';
 })();
 </script>
 <script type="module" src="/src/main.ts"></script>

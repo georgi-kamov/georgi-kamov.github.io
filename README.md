@@ -75,6 +75,12 @@ Edit mode (`src/editor.ts`) picks the design and loads only the files it needs.
 
 Vite + TypeScript, GSAP ScrollTrigger and Lenis smooth scrolling. Fonts are self-hosted and include Cyrillic.
 `src/steps.ts` makes a pinned scene rest on whole steps, one project at a time.
+
+**Loading screen:** a paper plane flies along a line in the colours of the design that is about to open. Its look is in
+`index.html` and its timing in `src/loading.ts`. It waits for the fonts and photos, never longer than a few seconds.
+
+**Keeping it light:** a page that stands still should draw nothing. Avoid endless animations on anything large,
+live `filter`/`backdrop-filter`, and blending over the whole screen; one slowly pulsing glow cost more than the rest of the page together.
 With reduced motion turned on, nothing is pinned and the projects are shown as a plain grid.
 
 ```

@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Content } from '../types';
 
-interface App { name: string; year: string; scrollToY: (y: number) => void }
+interface App { name: string; year: string; scrollToY: (y: number) => void; section: (id: string) => [number, number] | undefined }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -88,25 +88,26 @@ function rail(app: App): void {
     const st = ScrollTrigger.getAll().find((t) => t.trigger === el && t.pin);
     app.scrollToY(id === 'top' ? 0 : st ? st.start : el.getBoundingClientRect().top + scrollY);
   }));
+  const rail = $('#rail');
+  let max = 0;
+  const measure = () => { max = document.documentElement.scrollHeight - innerHeight; update(); };
   const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? scrollY / max : 0;
     fill.style.transform = `scaleY(${p.toFixed(4)})`;
     let cur = 0;
     marks.forEach((li, i) => {
-      const el = document.getElementById(li.dataset.sec as string);
-      if (el && el.getBoundingClientRect().top <= innerHeight * .5) cur = i;
+      const at = app.section(li.dataset.sec as string);
+      if (at && at[0] - scrollY <= innerHeight * .5) cur = i;
     });
     marks.forEach((li, i) => li.classList.toggle('on', i === cur));
-    const rail = $('#rail');
     // dark text on light sections, light on dark ones
     const onDark = ['works', 'close'].includes(marks[cur]?.dataset.sec ?? '');
     rail?.classList.toggle('light', onDark);
     rail?.classList.toggle('off', cur === 0);
   };
-  update();
+  measure();
   addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
+  ScrollTrigger.addEventListener('refresh', measure);
 }
 
 /** Chapter headers draw their rule as they enter. */

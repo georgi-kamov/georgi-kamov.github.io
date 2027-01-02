@@ -27,8 +27,9 @@ button{font:inherit;color:inherit}
 /* hero */
 .hero{--pw:clamp(170px,21vw,330px);position:relative;height:100svh;overflow:hidden;background:var(--bone)}
 .hl{position:absolute;inset:0;overflow:hidden;isolation:isolate;z-index:0}
-.hl.base{background:var(--bone)}
-.hl.ink{z-index:1;background:var(--ink);will-change:clip-path}
+.hl.base{background:url("./grain-soft.webp") var(--bone)}
+.hl.ink{z-index:1;inset:0 auto auto 0;width:100%;height:100%;background:var(--ink);will-change:transform}
+.hl-in{position:absolute;left:0;top:0;width:100%;height:100%;background:url("./grain-soft.webp");will-change:transform}
 .hname{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);z-index:2;pointer-events:none}
 .hline{display:block;overflow:hidden;font:400 clamp(96px,21vw,380px)/.84 "Instrument Serif",serif;letter-spacing:-.045em;white-space:nowrap;padding:.06em max(4vw,16px) .24em;margin-bottom:-.24em}
 .hline.b{text-align:right}
@@ -45,13 +46,13 @@ button{font:inherit;color:inherit}
 .ink .hport .pimg{filter:saturate(.55) sepia(.12)}
 .base .hport .pimg.ph{filter:grayscale(1) contrast(1.2) brightness(1.15)}
 .hcap{position:absolute;left:0;right:0;top:calc(50% + var(--pw)*2/3 - 30px);text-align:center;font-size:12px;color:#fff;opacity:.8}
-.hbig{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);font:400 clamp(130px,30vw,540px)/.8 "Instrument Serif",serif;letter-spacing:-.05em;color:var(--ink);pointer-events:none;white-space:nowrap}
+.hbig{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);font:400 clamp(130px,30vw,540px)/.8 "Instrument Serif",serif;letter-spacing:-.05em;color:var(--ink);pointer-events:none;white-space:nowrap;will-change:transform}
 /* the year comes into focus by fading between copies that were blurred once, instead of blurring it again on every frame */
 .hbig b{display:block;font-weight:400;opacity:0;visibility:hidden;will-change:opacity}
 .hbig b+b{position:absolute;inset:0}
 .hbig .b1,.hbig .b2,.hbig .b3{color:transparent;text-shadow:0 0 56px var(--ink)}
 .hbig .b2{text-shadow:0 0 28px var(--ink)}.hbig .b3{text-shadow:0 0 11px var(--ink)}
-.hblank{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:var(--bone)}
+.hblank{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:url("./grain-soft.webp") var(--bone)}
 .hui{position:absolute;inset:auto 0 0 0;z-index:5;pointer-events:none;padding-bottom:calc(clamp(18px,4vh,36px) + env(safe-area-inset-bottom,0px))}
 .hfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:15px;color:var(--ink)}
 .hyr{font:400 clamp(22px,2.2vw,30px)/1 "Instrument Serif",serif;margin-bottom:6px}
@@ -62,7 +63,7 @@ button{font:inherit;color:inherit}
 .mono{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:4px;background:radial-gradient(80% 60% at 30% 20%,#c9c0ae 0,transparent 60%),radial-gradient(70% 70% at 80% 90%,#3f4639 0,transparent 70%),#7d8471;color:#f3efe8}
 .mono b{font:400 clamp(60px,8vw,120px)/1 "Instrument Serif",serif}
 /* marquee */
-.marq{position:relative;z-index:3;background:var(--olive2);color:var(--paper);overflow:hidden;padding-block:clamp(16px,2.6vw,30px)}
+.marq{position:relative;z-index:3;background:url("./grain-soft.webp") var(--olive2);color:var(--paper);overflow:hidden;padding-block:clamp(16px,2.6vw,30px)}
 .mtrack{display:flex;width:max-content;will-change:transform}
 .mtrack span{font:italic 400 clamp(56px,9vw,150px)/1 "Instrument Serif",serif;letter-spacing:-.03em;padding-right:.35em;white-space:nowrap}
 .mtrack span i{display:inline-block;width:.18em;height:.18em;border-radius:50%;background:var(--clay);vertical-align:.2em;margin-left:.35em}
@@ -75,7 +76,7 @@ button{font:inherit;color:inherit}
 .cur-r.big{width:86px;height:86px;margin:-43px 0 0 -43px;background:var(--c)}
 .cur-r.hide{opacity:0}
 @media (hover:none){.cur,.cur-r{display:none}}
-body::after{content:"";position:fixed;inset:0;z-index:250;pointer-events:none;opacity:.04;background-image:url("./grain.webp")}
+/* film grain is part of every background, so it is painted once and never has to be laid over the moving page */
 /* covers */
 .cover{position:relative;width:100%;height:100%;color:#fff;overflow:hidden}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -99,7 +100,7 @@ body::after{content:"";position:fixed;inset:0;z-index:250;pointer-events:none;op
 .sig small{font-size:14px;color:var(--mute)}
 .bigname{max-width:1300px;margin:clamp(60px,10vh,120px) auto 0;font:400 clamp(60px,13.5vw,220px)/.85 "Instrument Serif",serif;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(15,14,13,.35);white-space:nowrap;overflow:hidden}
 /* works wheel */
-.works{position:relative;height:100svh;background:radial-gradient(120% 90% at 50% 40%,#2a2926 0,var(--ink) 70%);color:var(--bone);overflow:hidden}
+.works{position:relative;height:100svh;background:url("./grain-soft.webp"),radial-gradient(120% 90% at 50% 40%,#2a2926 0,var(--ink) 70%);color:var(--bone);overflow:hidden}
 .wstage{position:absolute;inset:0}
 .wwrap{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
 .wcard,.wcard .face{will-change:transform}
@@ -123,7 +124,7 @@ body::after{content:"";position:fixed;inset:0;z-index:250;pointer-events:none;op
 .windex button.on .k{color:var(--clay)}
 .whint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:13px;opacity:.5}
 /* numbers */
-.nums{background:var(--bone);padding-block:clamp(80px,14vh,160px)}
+.nums{background:url("./grain-soft.webp") var(--bone);padding-block:clamp(80px,14vh,160px)}
 .nums-in{max-width:1300px;margin:0 auto}
 .nums h2{font:400 clamp(44px,6vw,92px)/.95 "Instrument Serif",serif;letter-spacing:-.03em;margin:0 0 clamp(36px,6vh,64px)}
 .ngrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
@@ -133,7 +134,7 @@ body::after{content:"";position:fixed;inset:0;z-index:250;pointer-events:none;op
 .ngrid .v{font:400 clamp(64px,8vw,132px)/.9 "Instrument Serif",serif;letter-spacing:-.04em;color:var(--clay);white-space:nowrap}
 .ngrid .k{margin-top:12px;font-size:15px}
 /* closing */
-.close{background:var(--olive);color:var(--paper);padding-block:clamp(90px,16vh,180px) 28px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.close{background:url("./grain-soft.webp") var(--olive);color:var(--paper);padding-block:clamp(90px,16vh,180px) 28px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .close-in{max-width:1300px;margin:0 auto}
 .close h2{font:400 clamp(52px,9vw,150px)/.9 "Instrument Serif",serif;letter-spacing:-.035em;margin:0;max-width:12ch}
 .fw{--f:0;color:transparent;background:linear-gradient(90deg,var(--paper) 50%,rgba(243,239,232,.22) 50%);background-size:200% 100%;background-position:calc((1 - var(--f)) * 100%) 0;-webkit-background-clip:text;background-clip:text}
@@ -157,6 +158,8 @@ a.pill:hover{background:var(--clay);color:var(--paper)}
 .folder{position:relative;width:min(330px,60vw);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
 .glass{position:absolute;inset:0;border-radius:16px;background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 40px 80px -30px rgba(0,0,0,.5)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 40% at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.45),transparent 70%);mix-blend-mode:soft-light;pointer-events:none}
+/* once the folder is open nothing shows through its cover, so the blur can rest */
+.folder.opened .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 .glass.fback{-webkit-backdrop-filter:none;backdrop-filter:none} /* only the blurred backdrop is behind it */
 .fback .tab{position:absolute;top:-22px;left:22px;width:120px;height:24px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);border-bottom:0}
 .prints{position:absolute;inset:7%;transform-style:preserve-3d}
